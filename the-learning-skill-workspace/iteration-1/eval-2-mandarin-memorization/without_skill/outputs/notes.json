@@ -1,0 +1,30 @@
+{
+  "task": "Help user memorize 100 most common Mandarin characters with 30 min/day",
+  "approach": "Designed a multi-component daily system grounded in memory science (SRS, active recall, multimodal encoding, contextual exposure)",
+  "key_decisions": [
+    "Did NOT just hand over a list to stare at — user explicitly said that's failing",
+    "Recommended Anki/Pleco for SRS rather than re-inventing flashcards",
+    "Set new-cards-per-day at 5 to keep review load sustainable inside 30 min",
+    "Three card types per character (recognition, production, audio) for multimodal encoding",
+    "Included handwriting block — motor memory is one of the strongest retention channels for Chinese characters even if end goal is recognition",
+    "Added a contextual-exposure block — bridges the gap between flashcard recognition and real-world reading",
+    "Provided weekly rhythm including a rest/consolidation day",
+    "Gave concrete adjustment thresholds (retention % bands) so user can self-tune",
+    "Suggested starting tonight with a concrete 5-step setup so user has momentum"
+  ],
+  "frameworks_referenced": [
+    "Spaced repetition / forgetting curve",
+    "Active recall vs passive review",
+    "Encoding specificity / multimodal encoding",
+    "Mnemonic decomposition (radical-based stories)"
+  ],
+  "artifacts_produced": [
+    "response.md — full system writeup with daily blocks, weekly rhythm, starter character list, timeline, and 'what to do tonight' checklist"
+  ],
+  "open_offers_to_user": [
+    "Draft mnemonics for first 20 characters",
+    "Build a more detailed week-by-week tracking template"
+  ],
+  "no_skill_used": true,
+  "notes_on_constraints": "User said 30 min/day every day for as long as it takes. Estimated ~60 days to durable retention of 100 chars at 5 new/day pace. No follow-up questions allowed; made reasonable defaults (Anki recommended primary, Pleco secondary; HSK 1 / Jun Da frequency list as the 100)."
+}

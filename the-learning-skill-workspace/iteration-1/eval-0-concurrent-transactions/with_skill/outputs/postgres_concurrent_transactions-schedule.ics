@@ -1,0 +1,97 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//the-learning-skill//Spaced Repetition//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:92344f86d74d4865bc813f926786a4a9@the-learning-skill
+DTSTAMP:20260507T170338Z
+DTSTART:20260508T180000Z
+DTEND:20260508T182000Z
+SUMMARY:Review 1/7 — Postgres Concurrent Transactions
+DESCRIPTION:Brain dump: write down everything you remember on the topic without notes. Compare to source.
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Review Postgres Concurrent Transactions in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:83550c8427744c58bc7f295981139e08@the-learning-skill
+DTSTAMP:20260507T170338Z
+DTSTART:20260510T180000Z
+DTEND:20260510T182000Z
+SUMMARY:Review 2/7 — Postgres Concurrent Transactions
+DESCRIPTION:Flashcards: quiz yourself on the key facts from this topic.
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Review Postgres Concurrent Transactions in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:9b97baa82f5e47468bb65a2dd74b0baf@the-learning-skill
+DTSTAMP:20260507T170338Z
+DTSTART:20260514T180000Z
+DTEND:20260514T182000Z
+SUMMARY:Review 3/7 — Postgres Concurrent Transactions
+DESCRIPTION:Teach-back: explain the topic out loud as if to a beginner. Find the gaps.
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Review Postgres Concurrent Transactions in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:90a525e48b4f4cfe9d89793f3a319372@the-learning-skill
+DTSTAMP:20260507T170338Z
+DTSTART:20260521T180000Z
+DTEND:20260521T182000Z
+SUMMARY:Review 4/7 — Postgres Concurrent Transactions
+DESCRIPTION:Application: solve one new problem / example using the topic.
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Review Postgres Concurrent Transactions in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:8dbb4759dafd4273849f55c4870baaff@the-learning-skill
+DTSTAMP:20260507T170338Z
+DTSTART:20260606T180000Z
+DTEND:20260606T182000Z
+SUMMARY:Review 5/7 — Postgres Concurrent Transactions
+DESCRIPTION:Summary: write a fresh one-page summary of the topic from memory.
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Review Postgres Concurrent Transactions in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:7c9e69d2f4794690bf350ad81374bae9@the-learning-skill
+DTSTAMP:20260507T170338Z
+DTSTART:20260706T180000Z
+DTEND:20260706T182000Z
+SUMMARY:Review 6/7 — Postgres Concurrent Transactions
+DESCRIPTION:Edge cases: name 3 places this topic could go wrong or have surprising behavior.
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Review Postgres Concurrent Transactions in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:e7ee7b90218348ea988c7f7373dcf6f8@the-learning-skill
+DTSTAMP:20260507T170338Z
+DTSTART:20260904T180000Z
+DTEND:20260904T182000Z
+SUMMARY:Review 7/7 — Postgres Concurrent Transactions
+DESCRIPTION:Connections: link this topic to two other things you know. How are they related?
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Review Postgres Concurrent Transactions in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

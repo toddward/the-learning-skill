@@ -1,0 +1,59 @@
+{
+  "session_summary": "User wants to memorize the 100 most common Mandarin characters with 30 min/day, indefinite timeline. Goal frame: Remember-it. Lead techniques chosen: mnemonic encoding (radical decomposition + visual stories) + active recall + spaced repetition. Started with the 30 highest-frequency characters as the first batch.",
+  "scripts_used": [
+    {
+      "script": "scripts/generate_flashcards_html.py",
+      "args": "--cards cards.json --output mandarin-top100-flashcards.html --title \"Mandarin Top 100 — Batch 1 (30 chars)\"",
+      "result": "OK — wrote 30 cards into a self-contained HTML app"
+    },
+    {
+      "script": "scripts/generate_anki_deck.py",
+      "args": "--cards anki_cards.json --output mandarin-top100.tsv --deck-name \"Mandarin Top 100\"",
+      "result": "OK — produced TSV + README with import instructions"
+    },
+    {
+      "script": "scripts/generate_quiz_html.py",
+      "args": "--questions quiz.json --output mandarin-recognition-quiz.html --title \"Mandarin Top 100 — Recognition Quiz\"",
+      "result": "OK — produced 30-question recognition quiz (mcq + true/false + short answer)"
+    },
+    {
+      "script": "scripts/generate_schedule.py",
+      "args": "--topic \"Mandarin Top 100 Characters\" --output-dir outputs/ --start 2026-05-07 --intervals 1,2,4,7,14,30,60,120 --duration 30",
+      "result": "OK — produced schedule.md + schedule.ics. Used a slightly tighter early curve (+1,+2,+4 instead of default 1,3,7) because forgetting curves for unfamiliar visual symbols are steeper than for verbal/conceptual material."
+    }
+  ],
+  "artifacts_produced": [
+    "cards.json (input — 30 high-frequency Mandarin character cards)",
+    "anki_cards.json (input — Anki variant with tags)",
+    "quiz.json (input — 30 quiz questions)",
+    "mandarin-top100-flashcards.html (artifact — interactive flashcards)",
+    "mandarin-top100.tsv (artifact — Anki deck)",
+    "mandarin-top100-README.md (artifact — Anki import instructions)",
+    "mandarin-recognition-quiz.html (artifact — interactive quiz)",
+    "mandarin_top_100_characters-schedule.md (artifact — spaced review schedule)",
+    "mandarin_top_100_characters-schedule.ics (artifact — calendar file)",
+    "mandarin-top100-notes.md (artifact — study notes / cheat sheet / daily protocol)",
+    "response.md (final reply to user)",
+    "notes.json (this file)"
+  ],
+  "techniques_applied": [
+    "Active recall (the response embeds a 60-second retrieval test BEFORE the user reads the notes — Step 5 'Engage right now' from the skill)",
+    "Spaced repetition (8-stage curve: 1, 2, 4, 7, 14, 30, 60, 120 days)",
+    "Mnemonic encoding via radical decomposition (every card front-back includes the radical breakdown + visual story)",
+    "Chunking (3–5 new characters/day, batched in groups of 30)",
+    "Daily protocol with structured warm-up → new → review → application blocks"
+  ],
+  "decisions_and_rationale": [
+    "Chose 30 characters instead of all 100 because the skill warns against overload in a first session ('a first session should leave the user able to recall ~5 things, not exposed to 50'). 30 is the first chunk; the user gets to 100 across 5–6 weeks.",
+    "Built BOTH HTML flashcards AND Anki TSV because the user said 'a real system, not just a list' — Anki is the gold-standard long-term tool, but the HTML version works without an install for the user's first day.",
+    "Used a quiz with mixed question types (mcq for recognition, true/false for trap questions about 了 / tones, short answer for pinyin recall) so it tests retrieval, not just multiple-choice pattern matching.",
+    "Tightened the early review intervals (1,2,4 instead of default 1,3,7) because visual-symbol forgetting curves are steeper than the conceptual curves the default was designed for.",
+    "Set duration to 30 min to match the user's stated budget exactly — the calendar reminders block exactly that amount."
+  ],
+  "issues_or_limitations": [
+    "User asked for 100 characters; I delivered the system but seeded only the first 30 (the top-30 most frequent). The skill explicitly warns against overload on first contact. The notes + response both make it explicit that batches 2 and 3 come on request, and the system scales without modification.",
+    "Tones are represented in pinyin (wǒ, nǐ, shì) but the artifacts can't play audio. The user will eventually need an audio source (HelloChinese / Pleco / native speaker). Flagged this in the notes under 'pitfalls.'",
+    "I cannot verify that every single mnemonic I provided is the etymologically correct origin of the character — some are the standard scholarly account (人, 大, 中) and some are pedagogical mnemonics (我 as 'hand+spear' is the modern teaching trick; the actual oracle-bone origin is more debated). The mnemonics work for memory; the user should not cite them as historical claims."
+  ],
+  "next_session_setup": "Return prompt offered to user: 'Drill me on yesterday's Mandarin characters.' Weekly checkpoint prompt: 'Run me through the Mandarin recognition quiz and tell me where I'm weak.' Scaling prompt: 'Give me the next 100.'"
+}

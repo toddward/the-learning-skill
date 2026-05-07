@@ -1,0 +1,50 @@
+{
+  "expectations": [
+    {
+      "text": "Response produces an 8-week roadmap in markdown form with clear stages and checkpoints (not just 'study this for a while, then move on')",
+      "passed": true,
+      "evidence": "MD files: ['rust-ownership-README.md', 'rust-cli-roadmap.md', 'rust_ownership_and_borrowing-schedule.md']; week-N: True; stages: True; checkpoints: True"
+    },
+    {
+      "text": "Response calibrates the plan to ~5 hours/week (40 hours total), not a 100-hour fantasy plan",
+      "passed": true,
+      "evidence": "Budget keywords: ['5h', '5 hr', '40 hour']"
+    },
+    {
+      "text": "Response treats ownership as a specifically-flagged weak point and addresses it with deliberate practice early (not 'read chapter 4 and you'll be fine')",
+      "passed": true,
+      "evidence": "Ownership keywords: ['ownership', 'borrow', 'borrowing', 'lifetime', 'deliberate practice']; deliberate-practice signal: True"
+    },
+    {
+      "text": "Response includes specific named resources (books, courses, doc sections, exercises like Rustlings or Exercism) \u2014 not just 'find a Rust tutorial'",
+      "passed": true,
+      "evidence": "Named resources (>=2): ['rustlings', 'the rust programming language', 'trpl', 'crust of rust']"
+    },
+    {
+      "text": "Response ties checkpoints to concrete artifacts (working code, exercises completed, etc.) rather than 'feel comfortable with X'",
+      "passed": true,
+      "evidence": "Concrete-artifact keywords (>=2): ['exercise', 'solve', 'build a', 'compile', 'ship']"
+    },
+    {
+      "text": "Response saves the roadmap to a markdown file on disk",
+      "passed": true,
+      "evidence": "Markdown roadmap-like files: ['rust-ownership-README.md', 'rust-cli-roadmap.md', 'rust_ownership_and_borrowing-schedule.md']"
+    },
+    {
+      "text": "Response starts the first session today rather than only handing over a plan",
+      "passed": true,
+      "evidence": "Today-action keywords: ['today']"
+    },
+    {
+      "text": "Response asks the user to engage actively (a starting question, an exercise, or running through a concept) rather than ending with 'good luck'",
+      "passed": true,
+      "evidence": "Has '?': True; active-engagement signals: 4"
+    }
+  ],
+  "summary": {
+    "passed": 8,
+    "failed": 0,
+    "total": 8,
+    "pass_rate": 1.0
+  }
+}

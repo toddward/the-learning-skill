@@ -1,0 +1,110 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//the-learning-skill//Spaced Repetition//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:ad0b62981d534d7db9c5ab05804519a9@the-learning-skill
+DTSTAMP:20260507T170423Z
+DTSTART:20260508T180000Z
+DTEND:20260508T183000Z
+SUMMARY:Review 1/8 — Mandarin Top 100 Characters
+DESCRIPTION:Brain dump: write down everything you remember on the topic without notes. Compare to source.
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Review Mandarin Top 100 Characters in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:5d38bf6e4e2a40e49fbc7ce97015d3aa@the-learning-skill
+DTSTAMP:20260507T170423Z
+DTSTART:20260509T180000Z
+DTEND:20260509T183000Z
+SUMMARY:Review 2/8 — Mandarin Top 100 Characters
+DESCRIPTION:Flashcards: quiz yourself on the key facts from this topic.
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Review Mandarin Top 100 Characters in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:10102ac9380a4c91a04c7394cbd0c534@the-learning-skill
+DTSTAMP:20260507T170423Z
+DTSTART:20260511T180000Z
+DTEND:20260511T183000Z
+SUMMARY:Review 3/8 — Mandarin Top 100 Characters
+DESCRIPTION:Teach-back: explain the topic out loud as if to a beginner. Find the gaps.
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Review Mandarin Top 100 Characters in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:10ae1b1510734bec8750b3766facb8e5@the-learning-skill
+DTSTAMP:20260507T170423Z
+DTSTART:20260514T180000Z
+DTEND:20260514T183000Z
+SUMMARY:Review 4/8 — Mandarin Top 100 Characters
+DESCRIPTION:Application: solve one new problem / example using the topic.
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Review Mandarin Top 100 Characters in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:25f093ce2af94503822453cb12d1ea59@the-learning-skill
+DTSTAMP:20260507T170423Z
+DTSTART:20260521T180000Z
+DTEND:20260521T183000Z
+SUMMARY:Review 5/8 — Mandarin Top 100 Characters
+DESCRIPTION:Summary: write a fresh one-page summary of the topic from memory.
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Review Mandarin Top 100 Characters in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:67ed6ff4b34a47ff90fc636cde7a80a5@the-learning-skill
+DTSTAMP:20260507T170423Z
+DTSTART:20260606T180000Z
+DTEND:20260606T183000Z
+SUMMARY:Review 6/8 — Mandarin Top 100 Characters
+DESCRIPTION:Edge cases: name 3 places this topic could go wrong or have surprising behavior.
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Review Mandarin Top 100 Characters in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ffb392d628094515874171330a6040a8@the-learning-skill
+DTSTAMP:20260507T170423Z
+DTSTART:20260706T180000Z
+DTEND:20260706T183000Z
+SUMMARY:Review 7/8 — Mandarin Top 100 Characters
+DESCRIPTION:Connections: link this topic to two other things you know. How are they related?
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Review Mandarin Top 100 Characters in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:c8b89f01db5c4d9aacbd91def6a12d2e@the-learning-skill
+DTSTAMP:20260507T170423Z
+DTSTART:20260904T180000Z
+DTEND:20260904T183000Z
+SUMMARY:Review 8/8 — Mandarin Top 100 Characters
+DESCRIPTION:Brain dump: write down everything you remember on the topic without notes. Compare to source.
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Review Mandarin Top 100 Characters in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

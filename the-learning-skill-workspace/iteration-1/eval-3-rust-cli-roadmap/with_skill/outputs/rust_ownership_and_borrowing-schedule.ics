@@ -1,0 +1,84 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//the-learning-skill//Spaced Repetition//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:9b4716f7a2da4f63a1c7a9f5c265ebad@the-learning-skill
+DTSTAMP:20260507T170345Z
+DTSTART:20260508T190000Z
+DTEND:20260508T192500Z
+SUMMARY:Review 1/6 — Rust ownership and borrowing
+DESCRIPTION:Brain dump: write down everything you remember on the topic without notes. Compare to source.
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Review Rust ownership and borrowing in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:25a4955a42384955b48a6dfc233786b1@the-learning-skill
+DTSTAMP:20260507T170345Z
+DTSTART:20260510T190000Z
+DTEND:20260510T192500Z
+SUMMARY:Review 2/6 — Rust ownership and borrowing
+DESCRIPTION:Flashcards: quiz yourself on the key facts from this topic.
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Review Rust ownership and borrowing in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:67d69ffa670a4cb393a8bc91717d952c@the-learning-skill
+DTSTAMP:20260507T170345Z
+DTSTART:20260514T190000Z
+DTEND:20260514T192500Z
+SUMMARY:Review 3/6 — Rust ownership and borrowing
+DESCRIPTION:Teach-back: explain the topic out loud as if to a beginner. Find the gaps.
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Review Rust ownership and borrowing in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:43f54b92fecf4c39a000f56335e7f52e@the-learning-skill
+DTSTAMP:20260507T170345Z
+DTSTART:20260521T190000Z
+DTEND:20260521T192500Z
+SUMMARY:Review 4/6 — Rust ownership and borrowing
+DESCRIPTION:Application: solve one new problem / example using the topic.
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Review Rust ownership and borrowing in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:e4e5558d9b084f58bf59a1059f9cbbd3@the-learning-skill
+DTSTAMP:20260507T170345Z
+DTSTART:20260604T190000Z
+DTEND:20260604T192500Z
+SUMMARY:Review 5/6 — Rust ownership and borrowing
+DESCRIPTION:Summary: write a fresh one-page summary of the topic from memory.
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Review Rust ownership and borrowing in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:35619b01ef2d4cac972577ca2b3adc28@the-learning-skill
+DTSTAMP:20260507T170345Z
+DTSTART:20260702T190000Z
+DTEND:20260702T192500Z
+SUMMARY:Review 6/6 — Rust ownership and borrowing
+DESCRIPTION:Edge cases: name 3 places this topic could go wrong or have surprising behavior.
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Review Rust ownership and borrowing in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

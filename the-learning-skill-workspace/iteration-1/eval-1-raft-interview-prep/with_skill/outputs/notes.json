@@ -1,0 +1,122 @@
+{
+  "user_goal": {
+    "topic": "Raft distributed consensus",
+    "frame": "pass-it (architecture interview at a fintech, next Tuesday)",
+    "level": "senior backend engineer (8 yrs), no production Raft experience",
+    "self_reported_weakness": "freezes on edge cases — partitions, leader failure during replication, in-flight commits, log compaction",
+    "time_budget": "~6 hours over 5 days (May 7 Thu through May 11 Mon eve, interview Tue May 12)"
+  },
+  "techniques_chosen": {
+    "lead": "Deliberate practice (timed scenario drills targeting the specific edge-case-freeze weakness)",
+    "reinforcement": "Active recall via flashcards + scenario quiz",
+    "persistence": "Cheat sheet + spaced schedule mapped to the 5-day window"
+  },
+  "scripts_used": [
+    {
+      "script": "generate_flashcards_html.py",
+      "input": "raft-cards.json (26 cards covering mechanics, edge cases, log compaction, safety properties)",
+      "output": "raft-flashcards.html",
+      "title": "Raft Consensus — Interview Prep"
+    },
+    {
+      "script": "generate_quiz_html.py",
+      "input": "raft-quiz.json (12 questions: 9 MCQ, 2 true_false, 1 short_answer; scenario-heavy, edge-case-focused)",
+      "output": "raft-quiz.html",
+      "title": "Raft — Edge Case Quiz"
+    },
+    {
+      "script": "generate_schedule.py",
+      "input": "--topic 'Raft Consensus' --start 2026-05-07 --intervals '1,2,3,4,5' --duration 30 --time '19:00'",
+      "output_md": "raft_consensus-schedule.md",
+      "output_ics": "raft_consensus-schedule.ics",
+      "note": "Overrode the default 7-stage SM-2 schedule with daily intervals (1,2,3,4,5) because the user has a hard deadline 5 days out. Default schedule wouldn't fit."
+    }
+  ],
+  "scripts_not_used": [
+    {
+      "script": "generate_anki_deck.py",
+      "reason": "User did not indicate Anki use. HTML flashcards are zero-install and immediate — better fit for short interview prep horizon."
+    }
+  ],
+  "artifacts_produced": [
+    {
+      "filename": "raft-cheatsheet.md",
+      "type": "markdown cheat sheet (knowledge-summary technique)",
+      "purpose": "primary reference: one-line frame, mermaid diagrams, 5 safety properties, edge-case tables, traps, decision rules, interview structure",
+      "approx_length": "~370 lines"
+    },
+    {
+      "filename": "raft-edge-case-drills.md",
+      "type": "deliberate-practice drill set",
+      "purpose": "8 scenario drills targeting the user's stated weakness (freezing under live questioning), each with collapsed answer notes; plus a 5-day usage plan",
+      "approx_length": "~230 lines"
+    },
+    {
+      "filename": "raft-cards.json",
+      "type": "input JSON (source for HTML flashcards)",
+      "purpose": "26 cards"
+    },
+    {
+      "filename": "raft-flashcards.html",
+      "type": "self-contained HTML flashcard app",
+      "purpose": "active recall via flip cards; localStorage progress tracking"
+    },
+    {
+      "filename": "raft-quiz.json",
+      "type": "input JSON (source for HTML quiz)",
+      "purpose": "12 questions"
+    },
+    {
+      "filename": "raft-quiz.html",
+      "type": "self-contained HTML quiz app",
+      "purpose": "scenario-based test, mostly MCQ with detailed explanations"
+    },
+    {
+      "filename": "raft_consensus-schedule.md",
+      "type": "spaced repetition schedule (markdown)",
+      "purpose": "5-day daily review plan"
+    },
+    {
+      "filename": "raft_consensus-schedule.ics",
+      "type": "calendar import (.ics)",
+      "purpose": "drop into Google Calendar / Apple Calendar for daily 7pm reminders"
+    },
+    {
+      "filename": "response.md",
+      "type": "the message to the user",
+      "purpose": "starts step 5 (engage now): 5 baseline diagnostic questions + the day-by-day plan + framing of how to use each artifact"
+    }
+  ],
+  "references_consulted": [
+    "SKILL.md (full)",
+    "scripts/README.md",
+    "scripts/generate_flashcards_html.py",
+    "scripts/generate_quiz_html.py",
+    "scripts/generate_schedule.py",
+    "references/active-recall.md",
+    "references/knowledge-summary.md",
+    "references/deliberate-practice.md"
+  ],
+  "skill_steps_executed": {
+    "frame": "Inferred goal from user message (interview prep, hard deadline, specific weakness named) — did not ask further questions per the no-stop instruction.",
+    "ingest": "No external sources — relied on training knowledge of Raft. Note that Raft fundamentals are stable since the 2014 paper, so training-data staleness is low risk. Modern extensions (PreVote, CheckQuorum, joint vs single-server reconfiguration) are covered.",
+    "diagnose": "Embedded a 5-question diagnostic in response.md to surface the user's actual blind spots before they pick which drills to focus on. Skipped synchronous diagnosis per no-stop instruction.",
+    "plan": "Pass-it goal → pattern-match to assessment format. Lead technique: deliberate practice (drills) since user named a performance weakness. Reinforcement: active recall (flashcards) + scenario quiz. Persistence: cheat sheet + ICS schedule.",
+    "engage": "First-message engagement: 5 baseline questions in response.md to start retrieval immediately. Could not 'wait for the answer' since this is the first message and the user hasn't replied — embedded the questions and the structure for them to come back with answers.",
+    "persist": "All artifacts produced. Cheat sheet + flashcards + quiz + schedule + targeted drills.",
+    "loop_back": "Plan tells the user when to come back ('When you come back, send me your answers') and what to do between now and then (the day-by-day plan)."
+  },
+  "issues_or_compromises": [
+    "Could not run synchronous diagnosis (would normally ask 1-3 probing questions and react). Mitigated by embedding the diagnostic in response.md.",
+    "Did not fetch external Raft sources via WebFetch/context7 — Raft fundamentals are stable and well-established in training data, and the user did not provide source material. Modern extensions covered include PreVote, CheckQuorum, joint vs single-server membership changes, ReadIndex, lease reads.",
+    "The default SM-2 schedule (1,3,7,14,30,60,120) does not fit a 5-day interview deadline. Used custom daily intervals.",
+    "The flashcards script accepts only {front, back} (not tags), so I dropped tags from the card schema and used the cheat sheet's structure to organize topics implicitly.",
+    "Did not generate Anki TSV: user has a 5-day window, not a 6-month retention horizon, so the heavyweight Anki workflow would be friction without proportional value."
+  ],
+  "rationale_for_choices": {
+    "drills_first": "User explicitly named the weakness as 'freezing under live questioning on edge cases'. Per references/deliberate-practice.md: a specific, named weakness + targeted reps + feedback per rep is the highest-leverage intervention. Cheat sheet alone would re-create the illusion-of-competence trap.",
+    "scenario_heavy_quiz": "Interview format is verbal scenario probes. Quiz mirrors that format, includes both deterministic-answer questions (e.g., 'why same-term commit rule?') and judgment questions (e.g., 'is this safe? why?')",
+    "compressed_schedule": "Default spacing curve assumes long retention. Here the goal is peak performance on a single day 5 days out, so the schedule emphasizes daily touches with the heaviest practice in the middle and a speed-run on interview eve.",
+    "interview_structure_in_cheat_sheet": "Added a 'minute-by-minute interview structure' section because senior engineers often know the content but lose composure under pacing pressure. Giving them a default structure to fall back on prevents the freeze."
+  }
+}

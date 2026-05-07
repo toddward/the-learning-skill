@@ -1,0 +1,15 @@
+{
+  "eval_id": 0,
+  "eval_name": "concurrent-transactions",
+  "prompt": "I want to actually understand how databases handle concurrent transactions. I keep reading about isolation levels — read committed, repeatable read, snapshot isolation, serializable — but it never sticks. I can't explain the differences a week later, even though I work with Postgres every day. I'm a backend engineer, comfortable writing SQL but I've never built a database engine. Help me really learn this — I want to come away able to explain it cleanly and still remember it next month. I have about an hour today and 20 min/day after that.",
+  "assertions": [
+    "Response quickly establishes or assumes a learning goal (understand-it / use-it / pass-it / etc.) rather than diving into a wall of text",
+    "Response uses an active-recall, Feynman, or first-principles framing — does not just lecture passively",
+    "Response asks the user to produce something (explain in own words, predict, or answer a question) AND signals that it is waiting for the user, rather than asking and immediately self-answering",
+    "Response saves a markdown notes/cheat-sheet file with concrete useful content on isolation levels (mentions at least three of: dirty read, non-repeatable read, phantom read, lost update, write skew)",
+    "Response generates flashcards or an Anki deck or an HTML flashcard app file with at least 5 cards covering the topic",
+    "Response generates a spaced-repetition schedule (markdown or .ics file or both) targeting the topic",
+    "Response calls out the right reference scripts/files (e.g. uses generate_flashcards_html.py / generate_schedule.py / generate_anki_deck.py from the skill)",
+    "Response explicitly tells the user when/how to come back for the next session"
+  ]
+}

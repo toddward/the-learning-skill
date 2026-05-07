@@ -1,0 +1,106 @@
+[
+  {
+    "front": "What problem does Raft solve, in one sentence?",
+    "back": "Raft solves <b>distributed consensus</b>: getting a cluster of machines to agree on a single, totally-ordered sequence of commands (the replicated log) even when machines crash, network partitions occur, or messages are lost — assuming a strict majority can communicate."
+  },
+  {
+    "front": "What are the three roles in Raft, and what does each do?",
+    "back": "<b>Leader</b>: handles all client writes, replicates log entries via AppendEntries RPCs, sends heartbeats.<br><b>Follower</b>: passive; responds to RPCs from leader and candidates. Does not initiate.<br><b>Candidate</b>: a follower whose election timer expired; running a leader election by requesting votes."
+  },
+  {
+    "front": "What is a <i>term</i> in Raft and why does it exist?",
+    "back": "A monotonically increasing integer that acts as a logical clock for leadership. Each election begins a new term. Terms let nodes detect stale leaders — any RPC carrying a term lower than the receiver's current term is rejected; receiving one higher forces the receiver to step down to follower and update its term. <b>At most one leader per term.</b>"
+  },
+  {
+    "front": "What two types of timeouts drive Raft, and what triggers each?",
+    "back": "<b>Election timeout</b> (typically 150–300ms, randomized): if a follower receives no AppendEntries (heartbeat or replication) within this window, it becomes a candidate and starts an election.<br><b>Heartbeat interval</b> (well below the election timeout, e.g. 50ms): the leader sends empty AppendEntries RPCs to all followers to keep their election timers reset."
+  },
+  {
+    "front": "Walk me through the steps of a Raft leader election.",
+    "back": "1) Follower's election timer fires → it transitions to <b>candidate</b>, increments currentTerm, votes for itself, persists the vote.<br>2) Sends RequestVote RPCs to all peers in parallel.<br>3) Each peer grants the vote iff: (a) candidate's term ≥ peer's term, (b) peer hasn't voted in this term (or already voted for this candidate), (c) candidate's log is <b>at least as up-to-date</b> as peer's.<br>4) If candidate receives votes from a majority → becomes leader, immediately starts sending heartbeats.<br>5) If candidate sees a higher term or an AppendEntries from a valid leader → steps down.<br>6) If split vote / timeout → starts a new election with a new random timer."
+  },
+  {
+    "front": "What does \"at least as up-to-date as\" mean in the Vote-granting rule?",
+    "back": "Compare the <b>last log entry</b> of candidate vs voter:<br>1) Whoever has the higher <b>term</b> in their last entry is more up-to-date.<br>2) If the terms tie, whoever has the longer log (higher last index) is more up-to-date.<br>This rule guarantees the new leader has every committed entry — the cornerstone of the <b>Leader Completeness</b> property."
+  },
+  {
+    "front": "What persistent state must every Raft server write to stable storage <i>before</i> responding to RPCs?",
+    "back": "Three things:<br>1) <b>currentTerm</b> — latest term seen<br>2) <b>votedFor</b> — candidate ID voted for in this term (or null)<br>3) <b>log[]</b> — the log entries themselves<br>Without these on disk, a crash-restart can produce two leaders in the same term or lose committed entries — both safety violations."
+  },
+  {
+    "front": "What fields does an AppendEntries RPC carry, and what is each used for?",
+    "back": "<b>term</b> — leader's term (so receiver can detect stale leader / step down)<br><b>leaderId</b> — for redirecting client requests<br><b>prevLogIndex / prevLogTerm</b> — the entry immediately preceding new ones; used for <b>consistency check</b><br><b>entries[]</b> — new entries (empty for heartbeats)<br><b>leaderCommit</b> — leader's commitIndex; lets followers advance their own commit index"
+  },
+  {
+    "front": "What is the AppendEntries consistency check?",
+    "back": "When a follower receives AppendEntries, it checks that its log contains an entry at <b>prevLogIndex</b> whose term equals <b>prevLogTerm</b>. If not, it rejects the RPC. The leader then decrements nextIndex for that follower and retries with an earlier prevLogIndex, walking back until they find a match. This induces the <b>Log Matching Property</b>: if two logs contain an entry with the same index and term, all entries before it are identical."
+  },
+  {
+    "front": "When is a log entry considered <b>committed</b> in Raft?",
+    "back": "An entry is committed when the <b>leader of its term</b> has replicated it to a strict majority of the cluster (including itself). Once committed, that entry will never be lost or overwritten and will eventually be applied to every state machine. Followers learn an entry is committed via the <b>leaderCommit</b> field in subsequent AppendEntries RPCs."
+  },
+  {
+    "front": "Why can't a new leader commit an entry from a previous term just by replicating it to a majority? (The Raft commit rule)",
+    "back": "Counter-example in the paper (Figure 8): a leader could replicate an old-term entry to a majority and commit it, then crash; a different node with a longer log could win the next election and overwrite the \"committed\" entry — violating safety.<br><b>Raft's rule:</b> a leader may only mark an entry committed if at least one entry from <b>its own current term</b> has also been replicated to a majority. In practice this is solved by leaders committing a no-op entry on election so any earlier uncommitted entries become committed indirectly."
+  },
+  {
+    "front": "What is <i>log replication</i> in Raft, end to end?",
+    "back": "1) Client sends command to leader (or is redirected).<br>2) Leader appends entry to its local log (not yet committed).<br>3) Leader sends AppendEntries to all followers in parallel.<br>4) Each follower runs the consistency check, appends, persists, replies success.<br>5) When the leader sees the entry replicated on a majority (including itself) <b>and</b> the entry is from its current term → it advances commitIndex.<br>6) Leader applies the entry to its state machine and replies to the client.<br>7) Followers learn of the new commitIndex on the next AppendEntries and apply in order."
+  },
+  {
+    "front": "What happens to in-flight (uncommitted) log entries when a leader crashes?",
+    "back": "They are <b>not guaranteed to survive</b>. The new leader is chosen by the up-to-date rule, so it may have those entries (if they reached it before the crash) or may not. If it doesn't, it will overwrite any conflicting entries on followers via the consistency check + truncation. The original client request is effectively lost from Raft's perspective — clients must use idempotent request IDs and retry on the new leader, otherwise they may double-apply."
+  },
+  {
+    "front": "What does the new leader do with <i>committed</i> entries it doesn't yet know are committed?",
+    "back": "The new leader has them in its log (the up-to-date rule guarantees this — every committed entry must be on a majority, and any future leader must come from that majority). It just hasn't yet learned they're committed. The standard technique is to commit a <b>no-op entry</b> at the start of its term: once that no-op is replicated to a majority, all preceding entries from earlier terms become committed transitively, since now the new-term commit rule is satisfied."
+  },
+  {
+    "front": "Network partition: a 5-node cluster splits into 3 (with leader L) and 2. What happens?",
+    "back": "<b>3-node side</b>: still has a majority, L stays leader, accepts writes, commits them. Cluster makes progress.<br><b>2-node side</b>: no majority. Followers' election timers fire, they become candidates, but can never get majority votes. They keep starting fresh elections; their term keeps climbing. They cannot commit anything; they reject client writes (or redirect, or hang).<br><b>When partition heals</b>: the 2-node side has higher terms → contacting them causes the leader to step down (if their term > leader's). Re-election occurs; the new leader (likely from the 3-node side, by up-to-date rule) wins. The minority side's logs are truncated where they diverge from the new leader."
+  },
+  {
+    "front": "What is a <i>split vote</i> and how does Raft prevent livelock from it?",
+    "back": "If multiple followers' election timers fire near-simultaneously, they all become candidates and split the vote so no one gets a majority. Raft uses <b>randomized election timeouts</b> (e.g., uniform random in [150, 300] ms) so that on the next round one candidate is very likely to time out first and start its election before others, gathering votes uncontested. Without randomization, perfectly synchronized timeouts would loop forever."
+  },
+  {
+    "front": "What are the five <b>safety properties</b> Raft guarantees?",
+    "back": "1) <b>Election Safety</b>: at most one leader per term.<br>2) <b>Leader Append-Only</b>: a leader never overwrites or deletes entries in its own log; only appends.<br>3) <b>Log Matching</b>: if two logs contain an entry with the same index and term, all earlier entries are identical.<br>4) <b>Leader Completeness</b>: if an entry is committed in term T, it appears in the logs of all leaders in terms > T.<br>5) <b>State Machine Safety</b>: if any server has applied an entry at index i to its state machine, no other server will ever apply a different entry at index i."
+  },
+  {
+    "front": "Why does Raft snapshot, and what does a snapshot contain?",
+    "back": "<b>Why</b>: the log grows unboundedly. Without compaction, restart and recovery time grow linearly with history; disk fills. Snapshots truncate the log of all entries up to a point.<br><b>Contents</b>: (1) a serialized state-machine snapshot at some index, (2) <b>lastIncludedIndex</b> + <b>lastIncludedTerm</b> (the entry just before the snapshot, needed for AppendEntries consistency checks), (3) optionally cluster configuration. After the snapshot is durable, the log is truncated up to lastIncludedIndex."
+  },
+  {
+    "front": "What is the InstallSnapshot RPC and when is it used?",
+    "back": "When a leader needs to bring a slow/lagging follower up to date, but the follower's nextIndex is so far behind that the leader has already discarded those entries (snapshotted them), it streams the snapshot via <b>InstallSnapshot</b> instead of AppendEntries. The follower replaces its state with the snapshot, sets its log to start at lastIncludedIndex, and resumes normal AppendEntries replication after that. Useful for new nodes joining and for nodes returning from long downtime."
+  },
+  {
+    "front": "How does Raft handle membership changes safely?",
+    "back": "Naive simultaneous reconfiguration can produce two disjoint majorities (= two leaders). Raft offers two safe approaches:<br><b>Joint consensus</b> (paper): transition through an intermediate config C_old,new that requires majorities of <i>both</i> old and new configurations to commit anything. Once C_old,new is committed, switch to C_new.<br><b>Single-server changes</b> (more common in practice, e.g. etcd): add or remove one server at a time; majorities of consecutive configs always overlap, so safety is preserved without the intermediate config."
+  },
+  {
+    "front": "What is a <i>linearizable read</i> in Raft and what's the cheap way to do it?",
+    "back": "A linearizable read returns a value that reflects all writes committed before the read started. Going through full Raft consensus for every read is expensive, so two cheaper safe options:<br><b>1) ReadIndex</b>: leader (a) confirms it's still leader by exchanging heartbeats with a majority, (b) records its current commitIndex as readIndex, (c) waits until its state machine has applied up to readIndex, (d) serves the read.<br><b>2) Lease read</b>: under a clock-skew assumption, leader trusts a lease (granted by hearing from a majority) and serves reads locally. Faster, but trades off on clock-bound assumptions — many fintech systems avoid it."
+  },
+  {
+    "front": "What is the <i>stale read</i> hazard if you read from a follower?",
+    "back": "A follower may not have learned of recent commits (its commitIndex lags the leader's), or — worse — may not realize the leader has changed and could be serving from a stale state. Raft does not natively guarantee linearizable follower reads. To make follower reads safe, the follower must (a) ask the leader for the current commitIndex via a ReadIndex-like exchange, then (b) wait until its own state machine has caught up to that index before responding."
+  },
+  {
+    "front": "How are client commands made <b>exactly-once</b> in Raft?",
+    "back": "Raft itself only guarantees <i>at-least-once</i> apply (because clients retry on leader change / dropped responses). The state machine layer must implement deduplication: the client tags every request with a monotonic <b>(clientId, sequenceNumber)</b>. The leader's state machine remembers the latest seq applied per client; if it sees a duplicate, it returns the cached response without re-applying. The dedup table itself must be replicated as part of state-machine state (and snapshotted)."
+  },
+  {
+    "front": "What is the <i>PreVote</i> extension and what problem does it solve?",
+    "back": "<b>Problem</b>: a partitioned follower's election timer keeps firing, it keeps incrementing its term, eventually rejoins, and its high term forces the current leader to step down — causing a needless leadership change.<br><b>PreVote</b>: before incrementing its term and starting a real election, the candidate runs a non-binding \"would you vote for me?\" round. Only if a majority would, does it actually increment term and start the election. Cuts spurious churn from rejoining nodes. Used in etcd, Consul, TiKV."
+  },
+  {
+    "front": "What is <i>leader stickiness</i> / <i>CheckQuorum</i> in Raft, and why does it matter?",
+    "back": "<b>CheckQuorum</b>: the leader periodically checks it can still hear from a majority (heartbeat acks). If it can't, it steps down voluntarily — preventing a partitioned leader from believing it's still leader and serving stale ReadIndex reads.<br><b>Leader stickiness</b> (related): followers refuse to grant votes to other candidates if they have heard from a healthy leader within the minimum election timeout, even if the candidate's term is higher. Combined with PreVote, this drastically reduces unnecessary leader changes."
+  },
+  {
+    "front": "What's the realistic <b>availability</b> profile of a 5-node Raft cluster?",
+    "back": "Tolerates <b>2 node failures</b> (still has 3 = majority of 5). On leader failure, write availability stalls for ~one election timeout (typically 150–300ms randomized + RTT). Reads can stall similarly if linearizable. Network partition that isolates the leader on the minority side: minority side is unavailable for writes; majority side elects a new leader and serves. <b>2 simultaneous failures on a 3-node cluster = total unavailability.</b> This is why fintech production deployments are 5 nodes (or 7), not 3."
+  }
+]

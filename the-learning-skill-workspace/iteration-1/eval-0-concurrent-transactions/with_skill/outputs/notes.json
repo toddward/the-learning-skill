@@ -1,0 +1,105 @@
+{
+  "topic": "Postgres concurrent transactions and isolation levels",
+  "user_profile": {
+    "experience": "backend engineer comfortable with SQL, works with Postgres daily, has not built a database engine",
+    "stated_pain": "reads about isolation levels (read committed / repeatable read / snapshot isolation / serializable) but cannot explain the differences a week later",
+    "time_budget": "1 hour today; 20 minutes/day after"
+  },
+  "skill_steps_taken": {
+    "1_frame": "Goal classified as understand-it primary + remember-it secondary, 2-week active horizon then maintenance. Stated assumptions instead of asking back-and-forth questions because user is waiting and the goal was clear.",
+    "2_ingest": "No external sources provided; taught from training knowledge. Flagged nothing — Postgres isolation semantics are stable and well documented.",
+    "3_diagnose": "Skipped a detailed diagnostic (user is waiting). Calibrated the explanation to a SQL-comfortable backend engineer — used hidden columns xmin/xmax, SQLSTATE codes, FOR UPDATE syntax without re-defining basic SQL.",
+    "4_plan": "Lead technique = Feynman + first principles (the four-anomalies reframe). Reinforcement = active recall + spaced repetition. Persistence = cheat-sheet markdown + HTML flashcards + Anki TSV + HTML quiz + 7-touch schedule + .ics calendar.",
+    "5_engage": "Embedded a real first-session task in response.md: two open-ended questions (lost-update scenario diagnosis + write-skew vs phantom distinction). Explicitly told user not to peek and to write answers down. Promised honest grading on return.",
+    "6_persist": "Generated all default artifacts: notes, both flashcard formats (HTML + Anki), quiz, markdown schedule, .ics calendar.",
+    "7_loop_back": "Gave user three return-prompt options ('drill me', 'grade my answers', 'quiz me') and three optional deeper-dive directions (SSI internals, replication interaction, cross-database comparison)."
+  },
+  "scripts_used": [
+    {
+      "script": "generate_flashcards_html.py",
+      "input": "/tmp/concurrent-tx-cards.json (22 cards)",
+      "output": "concurrent-transactions-flashcards.html",
+      "title": "Concurrent Transactions & Isolation Levels"
+    },
+    {
+      "script": "generate_anki_deck.py",
+      "input": "/tmp/concurrent-tx-cards.json (same 22 cards)",
+      "output": "concurrent-transactions-anki.tsv + concurrent-transactions-anki-README.md",
+      "deck_name": "Postgres Isolation & Concurrency"
+    },
+    {
+      "script": "generate_quiz_html.py",
+      "input": "/tmp/concurrent-tx-quiz.json (10 questions: 6 mcq, 2 true_false, 2 short_answer)",
+      "output": "concurrent-transactions-quiz.html",
+      "title": "Postgres Isolation & Concurrency Quiz"
+    },
+    {
+      "script": "generate_schedule.py",
+      "args": "--topic 'Postgres Concurrent Transactions' --start 2026-05-07 --duration 20 (default 7-stage SM-2 intervals: 1,3,7,14,30,60,120)",
+      "output": "postgres_concurrent_transactions-schedule.md + postgres_concurrent_transactions-schedule.ics"
+    }
+  ],
+  "artifacts_produced": [
+    {
+      "filename": "response.md",
+      "purpose": "The first user-facing message. Reframes the topic via the four-anomaly model, presents the level-by-anomaly table, embeds two recall questions as the first active session, points at all artifacts, sets the loop-back hooks."
+    },
+    {
+      "filename": "concurrent-transactions-notes.md",
+      "purpose": "Cheat sheet / mental model. Five-section summary: frame, mental model (with mermaid), anomaly-by-level table, decision tree, patterns by anomaly with SQL, principles, traps. Designed as the user's go-to reference during spaced reviews."
+    },
+    {
+      "filename": "concurrent-transactions-flashcards.html",
+      "purpose": "Self-contained HTML flashcard app, 22 cards. For the daily 5-10 min retrieval drill."
+    },
+    {
+      "filename": "concurrent-transactions-anki.tsv",
+      "purpose": "Same 22 cards in Anki-importable format with #html:true header, for users who run Anki/FSRS."
+    },
+    {
+      "filename": "concurrent-transactions-anki-README.md",
+      "purpose": "Auto-generated import instructions for the Anki TSV (created by generate_anki_deck.py)."
+    },
+    {
+      "filename": "concurrent-transactions-quiz.html",
+      "purpose": "Self-contained 10-question quiz: scenario-based MCQ + true/false + short-answer. Tests application reasoning (which anomaly is this?), not just definitions."
+    },
+    {
+      "filename": "postgres_concurrent_transactions-schedule.md",
+      "purpose": "7-touch spaced-repetition schedule starting 2026-05-07. Varied activities per session (brain dump, flashcards, teach-back, application, summary, edge cases, connections) — interleaving instead of monotonic flashcard grinding."
+    },
+    {
+      "filename": "postgres_concurrent_transactions-schedule.ics",
+      "purpose": "Same schedule as importable calendar file with 15-minute alarms for Google/Apple Calendar."
+    },
+    {
+      "filename": "notes.json",
+      "purpose": "This file. Caller-facing log of what was done."
+    }
+  ],
+  "card_design_notes": {
+    "count": 22,
+    "rationale": "Stayed in skill-recommended 10-20 quality cards range, plus a few extra because the topic has several MUST-know definitions (4 anomalies + 4 levels = 8 hard facts before any reasoning).",
+    "balance": "5 anomaly definitions + 1 anomaly mnemonic, 6 level/Postgres-specific cards, 4 MVCC/internals, 6 practical-pattern cards (FOR UPDATE, lost update, retry, decision rules)",
+    "format": "Single-fact-per-card; HTML formatting (bold, italic, code, br) for readability; concrete examples on most cards rather than abstract definitions; 'why' cards mixed with 'what' cards"
+  },
+  "quiz_design_notes": {
+    "count": 10,
+    "balance": "6 mcq (scenario-based, requires reasoning not just recognition) + 2 true_false (targeting common misconceptions: 'RR never throws 40001' and 'MVCC means no locks') + 2 short_answer (Serializable name recall + 40001 error code). Each has explanation that teaches even when correct."
+  },
+  "deviations_from_default": [
+    "Did not stop and wait for clarifying questions per the explicit 'work without stopping' constraint. Made smart defaults and stated them.",
+    "Per the constraint, embedded the active-recall questions IN response.md rather than waiting for an answer. The user reads the response, attempts the questions on their own, and brings answers back.",
+    "Generated BOTH HTML flashcards AND Anki TSV from the same card source — small extra cost, lets user pick whichever workflow they prefer without losing material.",
+    "Did not offer Notion / Google Calendar MCP push since user did not ask and the .ics file gives them a one-click path."
+  ],
+  "issues": [
+    "None encountered. All four scripts ran successfully on first invocation. No template / path issues. JSON validated."
+  ],
+  "follow_up_offers_in_response": [
+    "Drill me on isolation levels (active-recall session)",
+    "Grade my answers to Q1 and Q2 (Feynman feedback loop)",
+    "Quiz me on Postgres concurrency (fresh harder questions)",
+    "Optional deeper dives: SSI internals; isolation x replication; cross-database comparison (InnoDB gap locks, CockroachDB, MongoDB)"
+  ]
+}
