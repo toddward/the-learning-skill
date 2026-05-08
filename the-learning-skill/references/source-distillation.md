@@ -93,6 +93,26 @@ If you find conflicting claims between sources, **don't quietly pick one**. Surf
 
 This builds the user's source-criticism skills *and* prevents them from confidently repeating outdated or wrong information.
 
+## Grounding artifacts to source
+
+Once you've distilled the source, every learning artifact you generate must be **traceable back** to at least one claim, section, or example in it. Scripts in `scripts/` will serialize whatever you hand them — including fabrications — so the discipline lives here, at the generation step.
+
+Run this checklist before producing flashcards, quiz items, or cheatsheets:
+
+1. **Every flashcard front** corresponds to a load-bearing claim, definition, or worked example you actually extracted from the source.
+2. **Every flashcard back** is a paraphrase tight enough that someone holding the source could verify it in under 30 seconds. Fact cards should carry a source tag (`[from: link 2]`, `[from: PDF §3.2]`).
+3. **Every quiz question** targets a trap, decision rule, or distinction the source emphasizes — not a generic *"what is X"* you could ask of any topic on the planet. Distractors are misreadings of the source, not invented alternatives.
+4. **Every cheatsheet bullet** survives the question: *"Where in the source does this come from?"* If the answer is *"I just know this from training"*, cut it or flag it.
+5. **Analogies, mnemonics, sequencing, and retrieval prompts are exempt** — those are your invention and that's the point. But the *thing* the analogy explains must be source-grounded. An analogy that explains a fabricated fact is double-poisoned.
+
+When you catch yourself wanting to add a fact, example, or claim that isn't in the source, you have three options, in order of preference:
+
+- **Cut it.** The source defines the scope. Honor it.
+- **Surface it.** Tell the user: *"I almost added X — that's not in your sources. Want me to research it, or skip?"* Now they choose, with eyes open.
+- **Mark it.** If you keep it, prefix with *"Beyond source:"* or *"My synthesis:"* so the user knows what they're about to memorize is your inference, not the source's claim.
+
+Default to cutting. The user will not miss what they don't know was missing — but they *will* be hurt by memorizing a confident-sounding fabrication.
+
 ## Distillation as the input to other techniques
 
 Once you've distilled, you can run any of the techniques in this skill on the distilled content:
@@ -113,6 +133,7 @@ The distillation is the **substrate**. The techniques are how you make it stick.
 - **Single-source bias.** Treating one article as gospel. Cross-check against other sources or your own knowledge when possible.
 - **Listing claims without ranking.** All claims are not equal. Identify the load-bearing ones explicitly.
 - **No structural read.** Just listing facts. The structure (mental model, hierarchy, decision tree) is *more important* than the individual facts for retention.
+- **Filling gaps with training-data plausibility.** When the source is silent on a question, the temptation is to produce a confident-sounding answer from general knowledge. This is the single highest-risk hallucination mode in this skill, because the user encodes the answer into spaced repetition and rehearses it until it feels true. If the source doesn't say it, either flag the gap or research it explicitly — never silently fill it in.
 
 ## Example
 

@@ -1,86 +1,84 @@
 # the-learning-skill
 
-A Claude Code skill that turns "explain X to me" requests into a real learning loop instead of a wall of text the user reads, feels good about, and forgets within a week.
+A portable [Agent Skill](https://www.anthropic.com/news/skills) that turns Claude (or any compatible agent) into a study coach. Instead of dumping a wall of text in response to "teach me X", it runs a real learning session: framing the goal, ingesting source material, diagnosing gaps, picking proven techniques (Feynman, first-principles, active recall, spaced repetition, deliberate practice), running the first session live, and leaving behind durable artifacts you can use offline.
 
-The skill activates whenever someone wants to learn, study, master, or understand something — a concept, a tool, a body of knowledge, a skill — and runs them through a structured arc: frame the goal, ingest sources, diagnose the starting point, plan the techniques, **engage** them in a first session right now (active recall, not lecture), and persist durable artifacts they can keep using after the conversation ends.
+## What you get
 
-## What it produces
+For every run, the skill creates an isolated working directory under `stuff_to_learn/<topic-slug>-<timestamp>/` containing some combination of:
 
-Every run writes a per-session nested directory in the current working directory:
+- `notes.md` — markdown study notes / cheat sheet
+- `flashcards.html` — self-contained, click-to-open flashcard app
+- `quiz.html` — self-contained quiz app with scoring
+- `anki.tsv` — Anki-importable deck for spaced repetition
+- `schedule.md` / `schedule.ics` — spaced-review calendar
+- `cheatsheet.pdf` — printable, fold-up review card
 
+`stuff_to_learn/` is gitignored — these are personal artifacts, not project source.
+
+## Where it works
+
+This is a standard Agent Skill, packaged as a single self-contained directory (`the-learning-skill/`) with a `SKILL.md` manifest, supporting reference docs, and helper scripts. It works in **any environment that supports skills**, including:
+
+- **Claude Code** (CLI) — drop the directory into `~/.claude/skills/` or your project's `.claude/skills/`
+- **Claude.ai** — upload the skill via the skills interface
+- **Claude API / Agent SDK** — load it as a skill on any agent you build
+- **Copilot CLI**, **Gemini CLI**, **Codex**, and other skill-aware agent runtimes — the same directory ingests directly
+
+The skill follows the [Agent Skills spec](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills): a frontmatter-tagged `SKILL.md` (name + ≤1024-char description), progressively-disclosed reference files in `references/`, and executable helpers in `scripts/`. No platform-specific assumptions.
+
+## Install
+
+### Claude Code
+
+```bash
+# user-level (available in all projects)
+cp -r the-learning-skill ~/.claude/skills/
+
+# or project-level
+mkdir -p .claude/skills && cp -r the-learning-skill .claude/skills/
 ```
-<cwd>/<topic-slug>-<YYYYMMDD-HHMM>/
-    notes.md                # markdown study notes / cheat sheet
-    flashcards.html         # self-contained click-to-study app
-    quiz.html               # self-contained quiz app with scoring
-    schedule.md             # spaced-repetition review plan
-    schedule.ics            # importable calendar events
-    cheatsheet.pdf          # printable review card, 0.5" margins
-```
 
-Multi-topic sessions get sub-directories per topic, each with its own cheatsheet PDF.
+### Other runtimes
 
-## What's in this repo
+Point your runtime at the `the-learning-skill/` directory however it ingests skills (upload, plugin install, config path, etc.). The directory is self-contained.
+
+## Usage
+
+Just ask. The skill triggers on a wide range of phrasing:
+
+- "teach me X"
+- "help me learn X"
+- "I have an exam on X next week"
+- "quiz me on X"
+- "make flashcards for X"
+- "I keep forgetting X"
+- "study guide for X"
+- "I have these articles, can you teach me?" + links/PDFs/pasted text
+
+It also triggers when you hand over source material without an explicit ask — it'll check whether you want to learn it before summarizing.
+
+## Layout
 
 ```
 the-learning-skill/
-    SKILL.md                # the skill itself — the operating instructions Claude follows
-    references/             # technique playbooks loaded on demand
+    SKILL.md                  # manifest + master flow
+    references/               # progressively-disclosed technique docs
         feynman-technique.md
         first-principles.md
         active-recall.md
         spaced-repetition.md
-        knowledge-summary.md
-        learning-roadmap.md
-        weakness-assessment.md
-        elaborative-interrogation.md
-        interleaving-and-variation.md
-        analogies-and-metaphors.md
         deliberate-practice.md
-        source-distillation.md
-    scripts/                # artifact generators
+        ...
+    scripts/                  # generators for artifacts
         generate_anki_deck.py
         generate_flashcards_html.py
         generate_quiz_html.py
         generate_schedule.py
         generate_cheatsheet_pdf.py
-    assets/                 # HTML templates for the flashcard / quiz apps
-    evals/                  # eval inputs for benchmarking the skill
-
-the-learning-skill-workspace/
-    aggregate.py            # roll up benchmark results across iterations
-    grader.py               # score skill outputs against rubrics
-    iteration-1/            # benchmark outputs from one iteration
+    assets/
+    evals/
 ```
-
-## Design principles
-
-The skill is built around three claims from the learning-science literature:
-
-1. **Active beats passive.** When there's a choice between the user reading something and the user *producing* something (an explanation, an answer, an analogy), the skill chooses production and waits for them to do it.
-2. **Spaced beats massed.** A topic touched three times across two weeks beats one studied for an afternoon. The schedule is built into the plan and dropped onto the calendar.
-3. **Specific beats generic.** "Learn React" is not a goal. The skill drags users toward concrete, time-boxed, measurable goals before it teaches anything.
-
-## The artifact scripts
-
-| Script | Purpose | Output |
-|---|---|---|
-| `generate_anki_deck.py` | Anki-importable deck | `.tsv` + README |
-| `generate_flashcards_html.py` | Self-contained HTML flashcard app | `.html` |
-| `generate_quiz_html.py` | Self-contained HTML quiz app | `.html` |
-| `generate_schedule.py` | Spaced-repetition schedule + calendar events | `.md` + `.ics` |
-| `generate_cheatsheet_pdf.py` | Printable PDF cheatsheet (0.5" margins) | `.pdf` |
-
-The PDF cheatsheet generator auto-detects an available backend (Chrome / Chromium headless, `weasyprint`, or `wkhtmltopdf`). If none is installed, it prints platform-specific install instructions for macOS, Linux, and Windows and exits non-zero — the skill is wired to surface those instructions to the user rather than silently skip the PDF.
-
-## Installing the skill
-
-Drop the `the-learning-skill/` directory into your Claude Code skills location (typically `~/.claude/skills/` for user-level skills, or your project's `.claude/skills/` for project-level skills). The skill is auto-discovered and triggers on phrases like "teach me", "help me learn", "I'm trying to understand", "quiz me on", "make flashcards for", "I have an exam on", and similar — see the description in `SKILL.md` for the full trigger surface.
-
-## Evaluation
-
-`the-learning-skill-workspace/` contains the benchmark harness used to evaluate skill iterations against representative learning tasks (e.g. "explain Postgres concurrent transactions", "help me prep for a Raft interview", "Mandarin vocabulary memorization", "Rust CLI roadmap"). Each iteration's outputs and grades live under `iteration-N/`.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). You can use, modify, and redistribute this skill freely, including in proprietary work, as long as the copyright notice is preserved.
+See [LICENSE](LICENSE).
