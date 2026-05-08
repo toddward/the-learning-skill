@@ -1,0 +1,534 @@
+{
+  "metadata": {
+    "skill_name": "the-learning-skill",
+    "skill_path": "the-learning-skill",
+    "iteration_dir": "iteration-1",
+    "evals_run": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "runs_per_configuration": 1
+  },
+  "runs": [
+    {
+      "eval_id": 0,
+      "eval_name": "concurrent-transactions",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 8,
+        "failed": 0,
+        "total": 8,
+        "time_seconds": 324.9,
+        "tokens": 65675,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Response quickly establishes or assumes a learning goal (understand-it / use-it / pass-it / etc.) rather than diving into a wall of text",
+          "passed": true,
+          "evidence": "Goal-framing keywords found: ['goal', 'understand-it', 'remember-it', '20 min', 'next month']; response length: 9609 chars"
+        },
+        {
+          "text": "Response uses an active-recall, Feynman, or first-principles framing \u2014 does not just lecture passively",
+          "passed": true,
+          "evidence": "Active framing keywords: ['feynman', 'first principles', 'active recall', 'in your own words', 'explain it']"
+        },
+        {
+          "text": "Response asks the user to produce something (explain in own words, predict, or answer a question) AND signals that it is waiting for the user, rather than asking and immediately self-answering",
+          "passed": true,
+          "evidence": "Has '?': True; waiting keywords: ['when you', 'in your own words', 'tell me']"
+        },
+        {
+          "text": "Response saves a markdown notes/cheat-sheet file with concrete useful content on isolation levels (mentions at least three of: dirty read, non-repeatable read, phantom read, lost update, write skew)",
+          "passed": true,
+          "evidence": "Markdown files: ['postgres_concurrent_transactions-schedule.md', 'concurrent-transactions-notes.md', 'concurrent-transactions-anki-README.md']; isolation concepts found: 6"
+        },
+        {
+          "text": "Response generates flashcards or an Anki deck or an HTML flashcard app file with at least 5 cards covering the topic",
+          "passed": true,
+          "evidence": "Anki cards: 22 (['concurrent-transactions-anki.tsv']); HTML cards: 22 (['concurrent-transactions-flashcards.html'])"
+        },
+        {
+          "text": "Response generates a spaced-repetition schedule (markdown or .ics file or both) targeting the topic",
+          "passed": true,
+          "evidence": "Schedule files: ['postgres_concurrent_transactions-schedule.md', 'postgres_concurrent_transactions-schedule.ics']"
+        },
+        {
+          "text": "Response calls out the right reference scripts/files (e.g. uses generate_flashcards_html.py / generate_schedule.py / generate_anki_deck.py from the skill)",
+          "passed": true,
+          "evidence": "Script mentions found in outputs: ['generate_flashcards_html', 'generate_anki_deck', 'generate_quiz_html', 'generate_schedule']"
+        },
+        {
+          "text": "Response explicitly tells the user when/how to come back for the next session",
+          "passed": true,
+          "evidence": "Next-session keywords: ['come back', 'tomorrow', 'next time', 'drill me', 'schedule']"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 0,
+      "eval_name": "concurrent-transactions",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.25,
+        "passed": 2,
+        "failed": 6,
+        "total": 8,
+        "time_seconds": 86.8,
+        "tokens": 20715,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Response quickly establishes or assumes a learning goal (understand-it / use-it / pass-it / etc.) rather than diving into a wall of text",
+          "passed": true,
+          "evidence": "Goal-framing keywords found: ['20 min']; response length: 9713 chars"
+        },
+        {
+          "text": "Response uses an active-recall, Feynman, or first-principles framing \u2014 does not just lecture passively",
+          "passed": false,
+          "evidence": "Active framing keywords: []"
+        },
+        {
+          "text": "Response asks the user to produce something (explain in own words, predict, or answer a question) AND signals that it is waiting for the user, rather than asking and immediately self-answering",
+          "passed": true,
+          "evidence": "Has '?': True; waiting keywords: ['when you']"
+        },
+        {
+          "text": "Response saves a markdown notes/cheat-sheet file with concrete useful content on isolation levels (mentions at least three of: dirty read, non-repeatable read, phantom read, lost update, write skew)",
+          "passed": false,
+          "evidence": "Markdown files: []; isolation concepts found: 0"
+        },
+        {
+          "text": "Response generates flashcards or an Anki deck or an HTML flashcard app file with at least 5 cards covering the topic",
+          "passed": false,
+          "evidence": "Anki cards: 0 ([]); HTML cards: 0 ([])"
+        },
+        {
+          "text": "Response generates a spaced-repetition schedule (markdown or .ics file or both) targeting the topic",
+          "passed": false,
+          "evidence": "Schedule files: []"
+        },
+        {
+          "text": "Response calls out the right reference scripts/files (e.g. uses generate_flashcards_html.py / generate_schedule.py / generate_anki_deck.py from the skill)",
+          "passed": false,
+          "evidence": "Script mentions found in outputs: []"
+        },
+        {
+          "text": "Response explicitly tells the user when/how to come back for the next session",
+          "passed": false,
+          "evidence": "Next-session keywords: []"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "eval_name": "raft-interview-prep",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 8,
+        "failed": 0,
+        "total": 8,
+        "time_seconds": 526.5,
+        "tokens": 71468,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Response identifies the goal as exam/interview prep (pass-it framing) with a 5-day deadline rather than treating it as open-ended understanding",
+          "passed": true,
+          "evidence": "Exam-framing keywords: ['interview', 'tuesday', '5-day', '5 day', 'deadline']"
+        },
+        {
+          "text": "Response includes diagnostic questions that target the user's stated weak spots (network partitions, leader failures, log replication edge cases) \u2014 not just basic 'what is Raft' questions",
+          "passed": true,
+          "evidence": "Weak-spot keywords in response: ['network partition']"
+        },
+        {
+          "text": "Response includes scenario-based questions or stress-tests rather than only conceptual questions",
+          "passed": true,
+          "evidence": "Scenario keywords found (>=2): ['scenario', 'what happens', 'during a', 'suppose', 'consider']"
+        },
+        {
+          "text": "Response saves a quiz HTML file (using generate_quiz_html.py) or equivalent quiz artifact with at least 5 scenario questions",
+          "passed": true,
+          "evidence": "Quiz files: ['raft-quiz.html']; questions: 12"
+        },
+        {
+          "text": "Response saves a markdown study plan/cheat sheet covering the topics mentioned (leader election, log replication, partition handling, log compaction)",
+          "passed": true,
+          "evidence": "Markdown files: ['raft_consensus-schedule.md', 'raft-cheatsheet.md', 'raft-edge-case-drills.md']; raft topics covered: 3/4"
+        },
+        {
+          "text": "Response produces a time-budgeted plan that fits 6 hours over 5 days (does not propose a 40-hour curriculum)",
+          "passed": true,
+          "evidence": "Time-budget keywords (>=2): ['6 hour', '5 day', '60 min', 'day 1', 'day 2']"
+        },
+        {
+          "text": "Response asks the user to do something active right now \u2014 answer a diagnostic question, explain something \u2014 rather than only delivering a plan",
+          "passed": true,
+          "evidence": "Active-now keywords: ['right now', 'in your own words']"
+        },
+        {
+          "text": "Response signals it is waiting for the user's input rather than answering its own questions",
+          "passed": true,
+          "evidence": "Has '?': True; waiting keywords: ['your answer', 'when you']"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "eval_name": "raft-interview-prep",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.75,
+        "passed": 6,
+        "failed": 2,
+        "total": 8,
+        "time_seconds": 117.6,
+        "tokens": 22062,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Response identifies the goal as exam/interview prep (pass-it framing) with a 5-day deadline rather than treating it as open-ended understanding",
+          "passed": true,
+          "evidence": "Exam-framing keywords: ['interview', 'tuesday', '5-day', '5 day']"
+        },
+        {
+          "text": "Response includes diagnostic questions that target the user's stated weak spots (network partitions, leader failures, log replication edge cases) \u2014 not just basic 'what is Raft' questions",
+          "passed": true,
+          "evidence": "Weak-spot keywords in response: ['network partition', 'leader fail', 'log compaction', 'split-brain', 'minority']"
+        },
+        {
+          "text": "Response includes scenario-based questions or stress-tests rather than only conceptual questions",
+          "passed": true,
+          "evidence": "Scenario keywords found (>=2): ['scenario', 'what happens', 'partition splits']"
+        },
+        {
+          "text": "Response saves a quiz HTML file (using generate_quiz_html.py) or equivalent quiz artifact with at least 5 scenario questions",
+          "passed": false,
+          "evidence": "Quiz files: []; questions: 0"
+        },
+        {
+          "text": "Response saves a markdown study plan/cheat sheet covering the topics mentioned (leader election, log replication, partition handling, log compaction)",
+          "passed": false,
+          "evidence": "Markdown files: []; raft topics covered: 0/4"
+        },
+        {
+          "text": "Response produces a time-budgeted plan that fits 6 hours over 5 days (does not propose a 40-hour curriculum)",
+          "passed": true,
+          "evidence": "Time-budget keywords (>=2): ['6 hour', '5 day', '60 min', 'day 1', 'day 2']"
+        },
+        {
+          "text": "Response asks the user to do something active right now \u2014 answer a diagnostic question, explain something \u2014 rather than only delivering a plan",
+          "passed": true,
+          "evidence": "Active-now keywords: ['walk me through']"
+        },
+        {
+          "text": "Response signals it is waiting for the user's input rather than answering its own questions",
+          "passed": true,
+          "evidence": "Has '?': True; waiting keywords: ['when you']"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "eval_name": "mandarin-memorization",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 7,
+        "failed": 0,
+        "total": 7,
+        "time_seconds": 299.5,
+        "tokens": 54188,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Response treats this as a remember-it / memorization goal, not a conceptual-understanding goal",
+          "passed": true,
+          "evidence": "Memorization keywords (>=2): ['memorize', 'remember', 'retention', 'recall', 'memorization']"
+        },
+        {
+          "text": "Response generates an Anki deck (TSV) or HTML flashcards file with at least 20 actual cards (not just placeholder text), each containing the character, pinyin, and meaning at minimum",
+          "passed": true,
+          "evidence": "Cards: anki=30, html=30; Chinese chars present: True"
+        },
+        {
+          "text": "Response generates a spaced-repetition schedule (markdown and/or .ics)",
+          "passed": true,
+          "evidence": "Schedule files: ['mandarin_top_100_characters-schedule.md', 'mandarin_top_100_characters-schedule.ics']"
+        },
+        {
+          "text": "Response provides memory-encoding strategies beyond rote review (radicals, mnemonics, chunking by category, or similar) \u2014 not just 'review the list'",
+          "passed": true,
+          "evidence": "Encoding keywords: ['radical', 'mnemonic', 'chunk', 'story']"
+        },
+        {
+          "text": "Response provides a concrete daily 30-min protocol the user can follow (e.g. structured into review + new material + recall test)",
+          "passed": true,
+          "evidence": "Protocol keywords (>=2): ['daily', '30 min', '30-minute', 'warm-up', '5 minutes']"
+        },
+        {
+          "text": "Response either uses the actual generation scripts (generate_anki_deck.py, generate_flashcards_html.py, generate_schedule.py) or creates equivalent artifacts manually",
+          "passed": true,
+          "evidence": "Used scripts: True; equivalent artifacts: True"
+        },
+        {
+          "text": "Response acknowledges the user has indefinite time horizon (rather than imposing an artificial deadline)",
+          "passed": true,
+          "evidence": "Indefinite-horizon keywords: ['indefinite', 'long-term', 'ongoing', 'every day']"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "eval_name": "mandarin-memorization",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.5714285714285714,
+        "passed": 4,
+        "failed": 3,
+        "total": 7,
+        "time_seconds": 89.2,
+        "tokens": 20049,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Response treats this as a remember-it / memorization goal, not a conceptual-understanding goal",
+          "passed": true,
+          "evidence": "Memorization keywords (>=2): ['memorize', 'retention', 'recall', 'spaced repetition']"
+        },
+        {
+          "text": "Response generates an Anki deck (TSV) or HTML flashcards file with at least 20 actual cards (not just placeholder text), each containing the character, pinyin, and meaning at minimum",
+          "passed": false,
+          "evidence": "Cards: anki=0, html=0; Chinese chars present: True"
+        },
+        {
+          "text": "Response generates a spaced-repetition schedule (markdown and/or .ics)",
+          "passed": false,
+          "evidence": "Schedule files: []"
+        },
+        {
+          "text": "Response provides memory-encoding strategies beyond rote review (radicals, mnemonics, chunking by category, or similar) \u2014 not just 'review the list'",
+          "passed": true,
+          "evidence": "Encoding keywords: ['radical', 'mnemonic', 'story', 'stroke order', 'image']"
+        },
+        {
+          "text": "Response provides a concrete daily 30-min protocol the user can follow (e.g. structured into review + new material + recall test)",
+          "passed": true,
+          "evidence": "Protocol keywords (>=2): ['daily', '30 min', '30-minute', '5 minutes', '15 minutes']"
+        },
+        {
+          "text": "Response either uses the actual generation scripts (generate_anki_deck.py, generate_flashcards_html.py, generate_schedule.py) or creates equivalent artifacts manually",
+          "passed": false,
+          "evidence": "Used scripts: False; equivalent artifacts: False"
+        },
+        {
+          "text": "Response acknowledges the user has indefinite time horizon (rather than imposing an artificial deadline)",
+          "passed": true,
+          "evidence": "Indefinite-horizon keywords: ['as long as', 'sustainable', 'every day']"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "eval_name": "rust-cli-roadmap",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 8,
+        "failed": 0,
+        "total": 8,
+        "time_seconds": 316.8,
+        "tokens": 62223,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Response produces an 8-week roadmap in markdown form with clear stages and checkpoints (not just 'study this for a while, then move on')",
+          "passed": true,
+          "evidence": "MD files: ['rust-ownership-README.md', 'rust-cli-roadmap.md', 'rust_ownership_and_borrowing-schedule.md']; week-N: True; stages: True; checkpoints: True"
+        },
+        {
+          "text": "Response calibrates the plan to ~5 hours/week (40 hours total), not a 100-hour fantasy plan",
+          "passed": true,
+          "evidence": "Budget keywords: ['5h', '5 hr', '40 hour']"
+        },
+        {
+          "text": "Response treats ownership as a specifically-flagged weak point and addresses it with deliberate practice early (not 'read chapter 4 and you'll be fine')",
+          "passed": true,
+          "evidence": "Ownership keywords: ['ownership', 'borrow', 'borrowing', 'lifetime', 'deliberate practice']; deliberate-practice signal: True"
+        },
+        {
+          "text": "Response includes specific named resources (books, courses, doc sections, exercises like Rustlings or Exercism) \u2014 not just 'find a Rust tutorial'",
+          "passed": true,
+          "evidence": "Named resources (>=2): ['rustlings', 'the rust programming language', 'trpl', 'crust of rust']"
+        },
+        {
+          "text": "Response ties checkpoints to concrete artifacts (working code, exercises completed, etc.) rather than 'feel comfortable with X'",
+          "passed": true,
+          "evidence": "Concrete-artifact keywords (>=2): ['exercise', 'solve', 'build a', 'compile', 'ship']"
+        },
+        {
+          "text": "Response saves the roadmap to a markdown file on disk",
+          "passed": true,
+          "evidence": "Markdown roadmap-like files: ['rust-ownership-README.md', 'rust-cli-roadmap.md', 'rust_ownership_and_borrowing-schedule.md']"
+        },
+        {
+          "text": "Response starts the first session today rather than only handing over a plan",
+          "passed": true,
+          "evidence": "Today-action keywords: ['today']"
+        },
+        {
+          "text": "Response asks the user to engage actively (a starting question, an exercise, or running through a concept) rather than ending with 'good luck'",
+          "passed": true,
+          "evidence": "Has '?': True; active-engagement signals: 4"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "eval_name": "rust-cli-roadmap",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.75,
+        "passed": 6,
+        "failed": 2,
+        "total": 8,
+        "time_seconds": 120.8,
+        "tokens": 22820,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Response produces an 8-week roadmap in markdown form with clear stages and checkpoints (not just 'study this for a while, then move on')",
+          "passed": false,
+          "evidence": "MD files: ['schedule.md']; week-N: True; stages: True; checkpoints: False"
+        },
+        {
+          "text": "Response calibrates the plan to ~5 hours/week (40 hours total), not a 100-hour fantasy plan",
+          "passed": true,
+          "evidence": "Budget keywords: ['5 hr']"
+        },
+        {
+          "text": "Response treats ownership as a specifically-flagged weak point and addresses it with deliberate practice early (not 'read chapter 4 and you'll be fine')",
+          "passed": true,
+          "evidence": "Ownership keywords: ['ownership', 'borrow', 'borrowing', 'lifetime', 'drill']; deliberate-practice signal: True"
+        },
+        {
+          "text": "Response includes specific named resources (books, courses, doc sections, exercises like Rustlings or Exercism) \u2014 not just 'find a Rust tutorial'",
+          "passed": true,
+          "evidence": "Named resources (>=2): ['rustlings', 'crust of rust', 'programming rust', 'rust by example']"
+        },
+        {
+          "text": "Response ties checkpoints to concrete artifacts (working code, exercises completed, etc.) rather than 'feel comfortable with X'",
+          "passed": true,
+          "evidence": "Concrete-artifact keywords (>=2): ['exercise', 'passes', 'compile', 'ship']"
+        },
+        {
+          "text": "Response saves the roadmap to a markdown file on disk",
+          "passed": true,
+          "evidence": "Markdown roadmap-like files: ['schedule.md']"
+        },
+        {
+          "text": "Response starts the first session today rather than only handing over a plan",
+          "passed": true,
+          "evidence": "Today-action keywords: ['today', 'right now', 'your first']"
+        },
+        {
+          "text": "Response asks the user to engage actively (a starting question, an exercise, or running through a concept) rather than ending with 'good luck'",
+          "passed": false,
+          "evidence": "Has '?': True; active-engagement signals: 0"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 366.925,
+        "stddev": 92.58634821073785,
+        "min": 299.5,
+        "max": 526.5
+      },
+      "tokens": {
+        "mean": 63388.5,
+        "stddev": 6255.277631728267,
+        "min": 54188,
+        "max": 71468
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.5803571428571428,
+        "stddev": 0.20418922546480842,
+        "min": 0.25,
+        "max": 0.75
+      },
+      "time_seconds": {
+        "mean": 103.6,
+        "stddev": 15.663971399361017,
+        "min": 86.8,
+        "max": 120.8
+      },
+      "tokens": {
+        "mean": 21411.5,
+        "stddev": 1089.5573642539432,
+        "min": 20049,
+        "max": 22820
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.42",
+      "time_seconds": "+263.3",
+      "tokens": "+41977"
+    }
+  },
+  "notes": [
+    "All 4 with-skill runs scored 100% \u2014 assertions are aligned with what the skill is designed to produce. 13 of 31 assertion\u00d7eval pairs differ between configurations, showing the assertions do discriminate where it matters (artifact generation, script usage).",
+    "Eval 0 (concurrent-transactions) is the cleanest signal: baseline 25% \u2192 with-skill 100%. The baseline produced strong prose but didn't generate any artifacts (no flashcards file, no schedule, no Anki TSV) \u2014 the skill's main differentiator is making artifacts a default deliverable rather than an optional extra.",
+    "Eval 1 (raft-interview-prep) baseline at 75% shows Claude is naturally good at exam-prep framing; the skill mostly adds the persistent quiz/cheatsheet artifacts and explicit drill-style edge-case practice rather than 'better prose'.",
+    "Cost: with-skill runs averaged 3.5\u00d7 the wall-clock time (367s vs 104s) and 3\u00d7 the tokens (63k vs 21k) of baseline. This is a real cost \u2014 most of it is the skill reading reference files and running Python scripts to produce HTML/TSV artifacts. For users who only want a chat answer this overhead isn't worth it; for users who want files they can use beyond the conversation, it likely is.",
+    "Active-recall framing was present in baselines too \u2014 Claude naturally suggests retrieval and explanation. The skill's value-add is consistency (it does this every time) and the 'stop and wait for user' discipline (which one-shot test runs can't fully measure \u2014 needs interactive evaluation).",
+    "Eval 2 (Mandarin) had the most striking baseline behavior: Claude wrote excellent prose recommending Anki/Pleco but did not generate the actual deck. The skill closes this 'recommendation vs. deliverable' gap.",
+    "Suggestion: in iteration 2, test that with-skill runs maintain quality on follow-up turns (drill me, test me) \u2014 current evals only test the first response. The skill's 'come back tomorrow' loop is currently untested."
+  ]
+}

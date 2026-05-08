@@ -1,0 +1,129 @@
+[
+  {
+    "type": "mcq",
+    "question": "A 5-node Raft cluster has leader L on node A. The network partitions into {A, B} and {C, D, E}. Twenty seconds later, you query node E (linearizable read). What happens?",
+    "options": [
+      "E serves the read from its local state because it's still receiving heartbeats from A.",
+      "E refuses or redirects: nodes {C,D,E} elected a new leader (say D) once their election timers fired; A is no longer leader because it cannot reach a majority. E forwards the read to D.",
+      "Both sides keep their leaders since each side has quorum within itself.",
+      "The read fails entirely until the partition heals."
+    ],
+    "answer": 1,
+    "explanation": "Only the {C,D,E} side has a majority (3 of 5). Their election timers fire when A's heartbeats stop reaching them; one of them wins an election (with up-to-date logs) and becomes leader. A loses majority; with CheckQuorum it steps down voluntarily. Without CheckQuorum, A still 'thinks' it's leader but cannot commit anything since no majority replies — and a careful client demanding linearizability via ReadIndex would detect this and fail. {A,B} cannot form a majority alone."
+  },
+  {
+    "type": "mcq",
+    "question": "Leader L (term 4) appends entry X at index 10, replicates it to 2 of 4 followers, and crashes BEFORE responding to the client. What is true?",
+    "options": [
+      "X is committed because it reached a majority of followers (2 of 4) plus the leader = 3 of 5.",
+      "X is committed only if the new leader is one of the two followers who received it.",
+      "X is uncommitted from Raft's perspective. The new leader may keep X (if elected from one of the 2 who have it) or overwrite it (if elected from one of the 2 who don't).",
+      "X is automatically rolled back when L crashes."
+    ],
+    "answer": 2,
+    "explanation": "An entry is committed only when the leader has REPLICATED it to a majority AND the leader has observed that majority via successful AppendEntries acks. Since L crashed before learning of the replication acks, X was not committed. Whether X survives depends on which node wins the next election. Note 2 of 4 followers + leader = 3 of 5 IS a majority by replication, but Raft's commit semantics require the leader to have ADVANCED commitIndex, which requires the leader to have observed acks. The client cannot rely on X being durable."
+  },
+  {
+    "type": "mcq",
+    "question": "Why does Raft require a leader to commit at least one entry from its OWN current term before considering older-term entries committed?",
+    "options": [
+      "It's a performance optimization — committing in batches is faster.",
+      "Without this rule, an entry replicated to a majority can later be overwritten, violating safety. Figure 8 in the paper shows the scenario.",
+      "It's required by the FLP impossibility result.",
+      "It prevents infinite loops during leader election."
+    ],
+    "answer": 1,
+    "explanation": "This is the famous Figure 8 in the Raft paper. The scenario: leader S1 in term 2 partially replicates entry E. S1 crashes. S5 wins term 3, creates different entry F. S5 crashes. S1 becomes leader again in term 4 and finishes replicating E to a majority, then commits E. S1 crashes. S5 wins again because its term-3 log is more 'up-to-date' under tie-breaking. S5 overwrites E. Without the same-term rule, E was 'committed' then lost — safety violation. Practical solution: leaders commit a no-op on election so older entries become committed indirectly under the same-term rule."
+  },
+  {
+    "type": "mcq",
+    "question": "A follower's log diverges from the leader at index 50. The leader sends AppendEntries with prevLogIndex=50, prevLogTerm=7. The follower has term 5 at index 50. What happens?",
+    "options": [
+      "Follower silently overwrites its entry at index 50 with the leader's.",
+      "Follower rejects (consistency check fails). Leader decrements nextIndex for that follower and retries with prevLogIndex=49. This continues until they find a matching index/term, then the leader sends entries from there onward, truncating the follower's divergent suffix.",
+      "Follower forwards the conflicting entry to the leader for resolution.",
+      "Leader must trigger a re-election to resolve the conflict."
+    ],
+    "answer": 1,
+    "explanation": "This is the AppendEntries consistency check + log repair mechanism. Walking back one at a time is O(divergence) RPCs; production implementations use 'conflict optimization' where the follower returns the term and first-index of its conflicting entry, letting the leader skip back further in one round trip. The Log Matching property guarantees that once they find a match, everything before is identical, so it's safe to overwrite from there forward."
+  },
+  {
+    "type": "true_false",
+    "question": "If a Raft cluster has 5 nodes and 3 fail simultaneously (and stay down), the remaining 2 nodes can elect a new leader and continue serving writes.",
+    "answer": false,
+    "explanation": "A majority of 5 is 3. Two nodes cannot form a majority, so they cannot elect a leader or commit any entry. The cluster is unavailable for writes until at least one of the failed nodes recovers (giving 3 = majority again). This is intentional: Raft prefers safety over availability under partition (CP in CAP). For fintech, this is usually the right tradeoff — but it argues for 5- or 7-node deployments since 3-node clusters tolerate only a single failure."
+  },
+  {
+    "type": "true_false",
+    "question": "A Raft leader can serve linearizable reads from local state without contacting other nodes, as long as it has been leader for more than one election timeout.",
+    "answer": false,
+    "explanation": "Without further safeguards this is unsafe — the leader could be partitioned and not yet realize it; another side could have already elected a new leader who committed new writes. Safe linearizable reads require either (1) ReadIndex: confirm leadership via a fresh majority heartbeat, then wait for the local apply index to reach commitIndex, or (2) lease reads: rely on a clock-bounded lease guarantee that no other leader can exist during the lease window. The naive 'I think I'm leader' check is insufficient — that's exactly the stale-leader bug."
+  },
+  {
+    "type": "mcq",
+    "question": "You take a snapshot of the state machine at log index 1000. What MUST the snapshot contain to be safe?",
+    "options": [
+      "Just the serialized state machine bytes.",
+      "Serialized state + lastIncludedIndex + lastIncludedTerm. The cluster configuration as of that index should also be captured if reconfiguration has happened.",
+      "Serialized state + the entire log up to index 1000.",
+      "Serialized state + the leader's current term."
+    ],
+    "answer": 1,
+    "explanation": "lastIncludedIndex and lastIncludedTerm are required so the AppendEntries consistency check still works at the boundary — a leader sending entries at index 1001 needs prevLogIndex=1000, prevLogTerm=lastIncludedTerm. Without lastIncludedTerm a follower restoring from snapshot can't validate. Capturing config-as-of-snapshot is required if you've added/removed nodes since the previous snapshot, otherwise a node restoring from snapshot might use the wrong membership for quorum calculations."
+  },
+  {
+    "type": "short_answer",
+    "question": "What is the minimum number of nodes needed for a Raft cluster to tolerate F simultaneous node failures? (Answer with a formula in F.)",
+    "answer": "2F+1",
+    "accept_aliases": ["2F + 1", "2*F+1", "2*F + 1", "(2F)+1", "2f+1", "2 f + 1", "2 * f + 1"],
+    "explanation": "To tolerate F failures you need 2F+1 nodes so the surviving F+1 form a majority. F=1 → 3 nodes; F=2 → 5 nodes; F=3 → 7 nodes. Even-sized clusters (4, 6) gain no fault tolerance over the next smaller odd size — 4 nodes still tolerate only 1 failure (majority is 3, surviving 3 of 4) — and add latency by requiring more acks per commit. Always pick odd. Fintech defaults: 5."
+  },
+  {
+    "type": "mcq",
+    "question": "A client sends a 'transfer $100 from A to B' request. The leader replicates to a majority, commits, applies, and is about to reply when its NIC fails. Client times out, retries to the new leader. Without deduplication, what happens?",
+    "options": [
+      "The retry is a no-op because Raft handles deduplication internally.",
+      "The transfer is applied twice: once by the original leader (already committed), once by the new leader on the retry. $200 total moves.",
+      "The new leader rejects the request because it would create a duplicate log entry.",
+      "Raft automatically generates a unique transaction ID on the leader."
+    ],
+    "answer": 1,
+    "explanation": "This is the at-least-once semantics of Raft. The client must include a (clientId, sequenceNumber) and the state machine layer must remember the latest sequence applied per client. On a duplicate, return the cached response instead of re-applying. The dedup table is part of the replicated state and must itself be snapshotted. This is non-negotiable for any system handling money — and fintech interviewers will absolutely probe it."
+  },
+  {
+    "type": "mcq",
+    "question": "Why does Raft randomize the election timeout?",
+    "options": [
+      "To prevent leader prediction by adversaries.",
+      "To make the protocol probabilistically Byzantine-fault-tolerant.",
+      "To prevent split-vote livelock: if multiple followers' timers fire simultaneously they all become candidates and split the vote; randomization makes it likely one candidate is far enough ahead to win uncontested.",
+      "To balance load by varying which follower becomes leader."
+    ],
+    "answer": 2,
+    "explanation": "If timeouts were deterministic and identical, all followers would convert to candidate at the same instant on every leader failure, vote for themselves, and no one would get a majority — repeatedly. Randomization (typical: uniform [150, 300] ms) ensures with high probability one candidate's timer fires noticeably earlier and gathers votes before the others wake up. Pre-vote and leader stickiness extensions further reduce churn."
+  },
+  {
+    "type": "mcq",
+    "question": "You're adding a new node to a 5-node Raft cluster. The naive approach is to atomically swap from {A,B,C,D,E} to {A,B,C,D,E,F}. Why is this unsafe?",
+    "options": [
+      "It violates the FIFO ordering of log entries.",
+      "Old config majority is 3 (of 5); new config majority is 4 (of 6). During the transition, two disjoint majorities can exist (e.g. {A,B,C} satisfies old; {D,E,F} satisfies new) — both could elect leaders simultaneously in the same term.",
+      "The new node's log isn't long enough to participate in voting.",
+      "Adding a node requires restarting all existing nodes, causing downtime."
+    ],
+    "answer": 1,
+    "explanation": "If different nodes apply the config change at slightly different times, the old config and new config can each produce a leader simultaneously, breaking Election Safety. Two solutions: (1) Joint consensus — go through an intermediate C_old,new requiring majority in BOTH configs; (2) single-server changes (one at a time) — majorities of consecutive configs always overlap by at least one node. Etcd/Consul use the single-server approach in practice for simplicity."
+  },
+  {
+    "type": "mcq",
+    "question": "A 'leader stickiness' (or 'CheckQuorum + min-election-timeout') extension in production Raft addresses what specific failure mode?",
+    "options": [
+      "Two nodes simultaneously becoming leader in the same term.",
+      "An isolated/partitioned follower keeps incrementing its term in failed elections, then rejoins and forces the healthy leader to step down for no good reason — causing leadership churn and brief unavailability.",
+      "The leader's log being overwritten by a slow follower.",
+      "Disk corruption of persisted state."
+    ],
+    "answer": 1,
+    "explanation": "Without these extensions: a partitioned follower runs election after election, each one bumping its currentTerm. When the partition heals, the high-term node sends RPCs to the leader; the leader sees a higher term and steps down. New election. Leadership churns even though the old leader was working fine. Solutions: (1) PreVote — don't increment term until you've confirmed you'd win; (2) leader stickiness — followers refuse to vote during a healthy leader's heartbeat window; (3) CheckQuorum — leader steps down only if it itself fails to hear from a majority, not just because someone bumped a term."
+  }
+]

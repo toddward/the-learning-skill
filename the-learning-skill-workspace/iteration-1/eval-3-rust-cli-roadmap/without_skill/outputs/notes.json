@@ -1,0 +1,35 @@
+{
+  "task": "Generate an 8-week Rust learning plan for an experienced Python/TS developer (12 yrs) who has bounced off Rust ownership twice, has 5 hrs/week, and wants to ship a markdown linter CLI for company docs.",
+  "user_context": {
+    "background": "12 years Python + TypeScript",
+    "rust_experience": "Two failed attempts; bounced on ownership both times",
+    "weekly_budget_hours": 5,
+    "total_weeks": 8,
+    "total_budget_hours": 40,
+    "concrete_project": "mdlint - a CLI markdown linter for company docs style guide",
+    "user_email": "wardzinski.todd@gmail.com",
+    "today": "2026-05-07"
+  },
+  "design_decisions": [
+    "Project-first, not theory-first: start coding day 1, only learn theory that unblocks the project. Standard recommendation for experienced devs learning a new language is to anchor on a real artifact.",
+    "Address the ownership-bounce-back directly up front with a 4-bullet mental model rather than burying it. The user explicitly named this as their failure mode.",
+    "Permission-to-clone() framing: experienced devs from GC languages often try too hard to write 'idiomatic' Rust early and fight the borrow checker. Telling them clone() is fine removes the wall.",
+    "Weekly ship-it deliverable per week, mirroring how shipping incentives keep adult learners engaged when time is scarce.",
+    "Concrete crate-by-crate progression (clap -> anyhow -> pulldown-cmark -> serde/toml -> rayon) so the user sees exactly what to add when.",
+    "Explicit 'today, do this' first-60-minutes block with copy-paste code, because the user said 'let's get started today.'",
+    "Actively discouraged async/tokio, unsafe, and macros for the duration - common time sinks that aren't needed for a markdown linter.",
+    "Provided fallback strategies (Discord channel, .clone() shortcut, owned String over &str in structs) for when the borrow checker reappears as a wall."
+  ],
+  "artifacts_produced": [
+    "response.md - main response with 8-week plan, mental-model framing, today's first hour",
+    "schedule.md - condensed weekly grid + reading list + crate progression + red-flag table"
+  ],
+  "tradeoffs_and_omissions": [
+    "Did NOT recommend Rustlings as a primary path - too many small drills can feel like busywork to a 12-yr veteran with limited time. Mentioned only as optional downtime.",
+    "Did NOT recommend a second book (Programming Rust, Rust for Rustaceans, etc.) - would dilute focus. Single source: The Rust Book.",
+    "Did NOT include async, unsafe, FFI, embedded, or web frameworks - irrelevant to scope.",
+    "Performance week (week 7) is intentionally light on theory - rayon is famously easy to drop in for embarrassingly parallel work like file linting.",
+    "Did not pre-write the company's actual style-guide rules since they're unknown; left week 7 deliverable as a slot for the user to add their own quirky rule."
+  ],
+  "approach_notes": "Treated this as a learning-design problem first, software-engineering second. The user's blocker is psychological/conceptual (ownership), not technical literacy. Plan invests heavy front-loading in mental model, then lets familiar patterns (CLI parsing, file I/O, testing, packaging) carry the rest since the user already has those instincts from Python/TS."
+}

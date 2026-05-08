@@ -1,0 +1,50 @@
+{
+  "expectations": [
+    {
+      "text": "Response produces an 8-week roadmap in markdown form with clear stages and checkpoints (not just 'study this for a while, then move on')",
+      "passed": false,
+      "evidence": "MD files: ['schedule.md']; week-N: True; stages: True; checkpoints: False"
+    },
+    {
+      "text": "Response calibrates the plan to ~5 hours/week (40 hours total), not a 100-hour fantasy plan",
+      "passed": true,
+      "evidence": "Budget keywords: ['5 hr']"
+    },
+    {
+      "text": "Response treats ownership as a specifically-flagged weak point and addresses it with deliberate practice early (not 'read chapter 4 and you'll be fine')",
+      "passed": true,
+      "evidence": "Ownership keywords: ['ownership', 'borrow', 'borrowing', 'lifetime', 'drill']; deliberate-practice signal: True"
+    },
+    {
+      "text": "Response includes specific named resources (books, courses, doc sections, exercises like Rustlings or Exercism) \u2014 not just 'find a Rust tutorial'",
+      "passed": true,
+      "evidence": "Named resources (>=2): ['rustlings', 'crust of rust', 'programming rust', 'rust by example']"
+    },
+    {
+      "text": "Response ties checkpoints to concrete artifacts (working code, exercises completed, etc.) rather than 'feel comfortable with X'",
+      "passed": true,
+      "evidence": "Concrete-artifact keywords (>=2): ['exercise', 'passes', 'compile', 'ship']"
+    },
+    {
+      "text": "Response saves the roadmap to a markdown file on disk",
+      "passed": true,
+      "evidence": "Markdown roadmap-like files: ['schedule.md']"
+    },
+    {
+      "text": "Response starts the first session today rather than only handing over a plan",
+      "passed": true,
+      "evidence": "Today-action keywords: ['today', 'right now', 'your first']"
+    },
+    {
+      "text": "Response asks the user to engage actively (a starting question, an exercise, or running through a concept) rather than ending with 'good luck'",
+      "passed": false,
+      "evidence": "Has '?': True; active-engagement signals: 0"
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 2,
+    "total": 8,
+    "pass_rate": 0.75
+  }
+}

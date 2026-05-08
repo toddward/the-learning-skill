@@ -1,0 +1,45 @@
+{
+  "expectations": [
+    {
+      "text": "Response treats this as a remember-it / memorization goal, not a conceptual-understanding goal",
+      "passed": true,
+      "evidence": "Memorization keywords (>=2): ['memorize', 'remember', 'retention', 'recall', 'memorization']"
+    },
+    {
+      "text": "Response generates an Anki deck (TSV) or HTML flashcards file with at least 20 actual cards (not just placeholder text), each containing the character, pinyin, and meaning at minimum",
+      "passed": true,
+      "evidence": "Cards: anki=30, html=30; Chinese chars present: True"
+    },
+    {
+      "text": "Response generates a spaced-repetition schedule (markdown and/or .ics)",
+      "passed": true,
+      "evidence": "Schedule files: ['mandarin_top_100_characters-schedule.md', 'mandarin_top_100_characters-schedule.ics']"
+    },
+    {
+      "text": "Response provides memory-encoding strategies beyond rote review (radicals, mnemonics, chunking by category, or similar) \u2014 not just 'review the list'",
+      "passed": true,
+      "evidence": "Encoding keywords: ['radical', 'mnemonic', 'chunk', 'story']"
+    },
+    {
+      "text": "Response provides a concrete daily 30-min protocol the user can follow (e.g. structured into review + new material + recall test)",
+      "passed": true,
+      "evidence": "Protocol keywords (>=2): ['daily', '30 min', '30-minute', 'warm-up', '5 minutes']"
+    },
+    {
+      "text": "Response either uses the actual generation scripts (generate_anki_deck.py, generate_flashcards_html.py, generate_schedule.py) or creates equivalent artifacts manually",
+      "passed": true,
+      "evidence": "Used scripts: True; equivalent artifacts: True"
+    },
+    {
+      "text": "Response acknowledges the user has indefinite time horizon (rather than imposing an artificial deadline)",
+      "passed": true,
+      "evidence": "Indefinite-horizon keywords: ['indefinite', 'long-term', 'ongoing', 'every day']"
+    }
+  ],
+  "summary": {
+    "passed": 7,
+    "failed": 0,
+    "total": 7,
+    "pass_rate": 1.0
+  }
+}

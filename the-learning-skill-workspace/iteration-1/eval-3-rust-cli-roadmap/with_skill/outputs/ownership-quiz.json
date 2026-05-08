@@ -1,0 +1,100 @@
+[
+  {
+    "type": "mcq",
+    "question": "What does this code print? `let s1 = String::from(\"hi\"); let s2 = s1; println!(\"{}\", s1);`",
+    "options": [
+      "\"hi\"",
+      "An empty string",
+      "It does not compile — `s1` was moved into `s2`",
+      "Undefined behavior at runtime"
+    ],
+    "answer": 2,
+    "explanation": "Assigning a String moves ownership. After `let s2 = s1;`, `s1` is no longer valid. The compiler rejects the use of `s1` with E0382 'borrow of moved value'. This is enforced at compile time, never runtime."
+  },
+  {
+    "type": "mcq",
+    "question": "Which combination of references can coexist at the same time pointing to the same value?",
+    "options": [
+      "Two `&mut T`",
+      "One `&mut T` and one `&T`",
+      "Many `&T`, no `&mut T`",
+      "Any combination — Rust trusts you"
+    ],
+    "answer": 2,
+    "explanation": "The borrow checker's central rule: shared XOR mutable. Many shared `&T` borrows are fine because nobody can mutate. As soon as a `&mut T` exists, no other reference (mutable or shared) to that value may exist. This eliminates data races at compile time."
+  },
+  {
+    "type": "true_false",
+    "question": "If a function takes a parameter of type `String` (not `&String`), the caller cannot use that variable again after the call.",
+    "answer": true,
+    "explanation": "True. `String` is not `Copy`, so passing it by value moves ownership into the function. The caller's binding becomes inaccessible. To preserve the caller's access, take `&str`/`&String` (a borrow) or return the value back."
+  },
+  {
+    "type": "mcq",
+    "question": "You have `fn parse(line: &str) -> &str` returning a slice of `line`. What's wrong with the signature `fn parse(a: &str, b: &str) -> &str` if the return could come from either?",
+    "options": [
+      "Nothing — it works fine",
+      "The compiler can't infer which input lifetime the output is tied to; you need explicit lifetime parameters",
+      "You can't return a `&str` from a function in Rust",
+      "Strings need to be cloned to be returned"
+    ],
+    "answer": 1,
+    "explanation": "Rust's lifetime elision rules cover the single-input case (output borrows from the input). With two input references that could each provide the output, elision fails. You must write `fn parse<'a>(a: &'a str, b: &'a str) -> &'a str` to say both inputs share at least lifetime `'a` and the output lives that long."
+  },
+  {
+    "type": "mcq",
+    "question": "You're iterating: `for line in lines { results.push(line.trim()); }` where `lines: Vec<String>` and `results: Vec<&str>`. What's the issue?",
+    "options": [
+      "It works fine",
+      "`line.trim()` borrows from `line`, but `line` is owned by the loop and dropped each iteration — `results` would store dangling references",
+      "`Vec<&str>` is not allowed in Rust",
+      "`.trim()` returns a `String`, not a `&str`"
+    ],
+    "answer": 1,
+    "explanation": "`for line in lines` consumes the Vec — each `line` is owned by the loop body and dropped at the iteration's end. The `&str` returned by `.trim()` borrows from `line`, so storing it in `results` would outlive `line`. Compiler error. Fix: iterate by reference (`for line in &lines`) so each `line` is `&String` borrowed from the (still-alive) `lines`."
+  },
+  {
+    "type": "short_answer",
+    "question": "In one word: what trait must a type implement to be bitwise-copied on assignment instead of moved?",
+    "answer": "Copy",
+    "accept_aliases": ["the Copy trait", "copy"],
+    "explanation": "`Copy` (with `Clone` as a supertrait). All `Copy` types must have no destructor and no heap-owned resources — primitives, references, fixed-size arrays of Copy items, and `Copy`-only structs."
+  },
+  {
+    "type": "mcq",
+    "question": "Which signature is the most flexible/idiomatic for a function that just *reads* a string?",
+    "options": [
+      "`fn count_words(s: String)`",
+      "`fn count_words(s: &String)`",
+      "`fn count_words(s: &str)`",
+      "`fn count_words(s: &mut String)`"
+    ],
+    "answer": 2,
+    "explanation": "`&str` accepts both `&String` (via deref coercion) and string literals (`&'static str`) and slices of strings. It also doesn't require ownership transfer. `&String` is strictly less flexible — never use it. Take `&str` for read-only string params unless you need `String`-specific methods (rare)."
+  },
+  {
+    "type": "true_false",
+    "question": "Calling `.clone()` is always a sign of bad Rust code that should be refactored.",
+    "answer": false,
+    "explanation": "False. Pragmatic `.clone()` calls are fine, especially while learning, in CLI tools, or when the cost is negligible (small strings, Arc clones). Fighting the borrow checker for an hour to save a 50ns clone is bad engineering. Optimize after profiling shows it matters."
+  },
+  {
+    "type": "mcq",
+    "question": "When does a value get dropped (its destructor run) in Rust?",
+    "options": [
+      "When you call `free()` explicitly",
+      "When the garbage collector decides to",
+      "At the end of its scope, automatically, in reverse order of creation",
+      "When the program exits"
+    ],
+    "answer": 2,
+    "explanation": "RAII (resource acquisition is initialization). Each value's `Drop::drop()` runs at the end of its scope. No GC, no manual free. This is how files close, mutexes unlock, and memory frees — deterministically and automatically."
+  },
+  {
+    "type": "short_answer",
+    "question": "If `s: String` and you write `let t: &str = &s;`, what's the type of the operation that turns `&String` into `&str`?",
+    "answer": "deref coercion",
+    "accept_aliases": ["deref", "Deref coercion", "Deref", "deref-coercion"],
+    "explanation": "`String` implements `Deref<Target = str>`, so `&String` automatically coerces to `&str` at use sites. This is why functions taking `&str` accept `&String` callers transparently."
+  }
+]

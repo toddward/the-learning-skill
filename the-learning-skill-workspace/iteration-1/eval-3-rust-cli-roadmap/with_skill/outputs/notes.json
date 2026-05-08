@@ -1,0 +1,64 @@
+{
+  "session_summary": "Built an 8-week, 40-hour Rust learning roadmap targeting a markdown-linter CLI. User has 12 yrs Python/TS experience and bounced off Rust ownership twice before. Plan over-invests on ownership (2 full weeks) using deliberate practice, then layers types/traits/iterators, then 3 weeks of project work. Response.md actually starts the first session live (free recall + 4 compiler-prediction snippets) rather than handing over a plan.",
+  "techniques_applied": [
+    "Learning roadmap (multi-stage, time-bounded, with checkpoints)",
+    "Deliberate practice (drill-design for borrow-checker boss fights, iterator drills)",
+    "Spaced repetition (6-session schedule + per-week interleaved reviews)",
+    "Active recall (Q1 free recall + Q2 predict-the-compiler in first session)",
+    "Feynman technique (planned for response to user's Q2 answers)",
+    "Interleaving (later stages reuse ownership in new contexts: Result, traits, iterators)"
+  ],
+  "scripts_used": [
+    {
+      "script": "scripts/generate_flashcards_html.py",
+      "input": "ownership-cards.json (15 cards covering move semantics, borrow rules, lifetimes, deref coercion, Copy vs Clone, idiomatic param types)",
+      "output": "rust-ownership-flashcards.html",
+      "title": "Rust Ownership Drills"
+    },
+    {
+      "script": "scripts/generate_quiz_html.py",
+      "input": "ownership-quiz.json (10 questions: 6 mcq, 2 true/false, 2 short_answer)",
+      "output": "rust-ownership-quiz.html",
+      "title": "Rust Ownership Quiz"
+    },
+    {
+      "script": "scripts/generate_schedule.py",
+      "args": "--topic 'Rust ownership and borrowing' --start 2026-05-07 --intervals 1,3,7,14,28,56 --duration 25 --time 19:00",
+      "output_md": "rust_ownership_and_borrowing-schedule.md",
+      "output_ics": "rust_ownership_and_borrowing-schedule.ics",
+      "rationale": "Custom 6-stage interval (1,3,7,14,28,56 days) instead of default 7-stage to fit the 8-week project window. 25-min sessions, 7pm calendar slot."
+    },
+    {
+      "script": "scripts/generate_anki_deck.py",
+      "input": "ownership-cards.json (same 15 cards)",
+      "output": "rust-ownership.tsv + rust-ownership-README.md",
+      "deck_name": "Rust Ownership"
+    }
+  ],
+  "artifacts": [
+    "response.md (the user-facing reply that runs Session 1 live)",
+    "rust-cli-roadmap.md (8-stage roadmap with sessions, resources, checkpoints, re-planning gate)",
+    "rust-ownership-flashcards.html (15 cards, self-contained HTML, localStorage progress)",
+    "rust-ownership-quiz.html (10 questions, self-contained HTML, scored)",
+    "rust-ownership.tsv (Anki import alternative)",
+    "rust-ownership-README.md (Anki import instructions)",
+    "rust_ownership_and_borrowing-schedule.md (spaced repetition schedule, dated)",
+    "rust_ownership_and_borrowing-schedule.ics (calendar import for the 6 reviews)",
+    "ownership-cards.json (source data for flashcards/Anki)",
+    "ownership-quiz.json (source data for quiz)"
+  ],
+  "constraints_addressed": {
+    "40_hour_budget": "Plan totals exactly 5 hrs/wk x 8 weeks. Each weekly stage breaks into 4 sessions summing to 5h. No padding. Cut async/macros/unsafe to fit.",
+    "ownership_focus": "2 of 8 weeks dedicated to ownership (vs 1 in the example roadmap in references/). Deliberate practice drills designed (borrow-checker boss fights). Spaced reviews of ownership embedded in every later week. 15 flashcards and 10 quiz questions all on ownership. Plan calls out a re-planning gate at end of week 2 if ownership still hasn't clicked.",
+    "started_today": "response.md runs Session 1 live: opens with framing assumptions (1 paragraph), introduces the plan in 30 seconds, then poses Q1 (free recall) and Q2 (predict-the-compiler on 4 snippets). Tells the user to stop and reply. Promises a Feynman-style targeted gap-fix on their answers. This is engagement, not just a roadmap handoff.",
+    "first_message_no_followup": "All four ingestion/diagnostic decisions made up front via stated assumptions ('Async is out of scope', 'friction is ownership specifically'). No survey questions before teaching. Diagnostic is integrated into Session 1 (Q1 + Q2)."
+  },
+  "issues": [],
+  "design_choices": [
+    "Skipped the 'use-it default of one worked example' in favor of a diagnostic-first first session because the user gave an explicit signal of prior failure on a specific concept; finding the gap is higher value than walking through an example before knowing where the gap is.",
+    "Used 6 intervals (1,3,7,14,28,56) instead of the script default 7 (...60,120) because the project ships at day 56 and reviews after that point are irrelevant to the current goal.",
+    "Generated both HTML flashcards and Anki TSV so the user can pick their tool — explicit preference unknown.",
+    "Did not generate a Mermaid mind map: ownership concepts don't form a hierarchy that benefits from one (the rules are flat and short).",
+    "Did not generate calendar events via the Google Calendar MCP because the user's preference for that wasn't established and the .ics file is a lower-friction starting point. Could be offered in a follow-up turn if the user wants."
+  ]
+}

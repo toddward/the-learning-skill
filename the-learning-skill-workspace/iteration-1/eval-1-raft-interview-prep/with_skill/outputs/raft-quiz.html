@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Raft — Edge Case Quiz — Quiz</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --bg-card: #1a1d24;
+    --bg-card-back: #1f242c;
+    --fg: #e8eaed;
+    --fg-muted: #9aa1ad;
+    --accent: #7aa2f7;
+    --good: #5eb87f;
+    --bad: #f77a7a;
+    --warn: #f7c97a;
+    --border: #262b34;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: ui-sans-serif, system-ui, -apple-system, "SF Pro Text", "Segoe UI", Helvetica, Arial, sans-serif;
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  .app {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+  }
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 18px;
+  }
+  h1 { font-size: 1.15rem; font-weight: 600; margin: 0; }
+  .subtitle { color: var(--fg-muted); font-size: 0.85rem; }
+  .progress { height: 4px; background: var(--border); border-radius: 999px; margin-bottom: 22px; overflow: hidden; }
+  .progress-bar { height: 100%; background: var(--accent); width: 0%; transition: width 240ms ease; }
+
+  .qcard {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 26px;
+    margin-bottom: 18px;
+  }
+  .q-meta {
+    color: var(--fg-muted);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+    display: flex; justify-content: space-between;
+  }
+  .q-text {
+    font-size: 1.1rem;
+    color: var(--fg);
+    margin-bottom: 22px;
+  }
+  .q-text code {
+    background: rgba(255,255,255,0.07);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.95em;
+  }
+  .q-text pre {
+    background: rgba(0,0,0,0.35);
+    border-radius: 8px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.9em;
+  }
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .option {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: rgba(255,255,255,0.02);
+    cursor: pointer;
+    transition: background 120ms, border-color 120ms;
+  }
+  .option:hover { background: rgba(255,255,255,0.05); }
+  .option.selected { border-color: var(--accent); background: rgba(122,162,247,0.08); }
+  .option.correct { border-color: var(--good); background: rgba(94,184,127,0.12); }
+  .option.incorrect { border-color: var(--bad); background: rgba(247,122,122,0.10); }
+  .option .marker {
+    flex: 0 0 22px; height: 22px; border-radius: 50%;
+    border: 2px solid var(--fg-muted);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; color: var(--fg-muted); font-weight: 700;
+    margin-top: 1px;
+  }
+  .option.selected .marker { border-color: var(--accent); color: var(--accent); }
+  .option.correct .marker { border-color: var(--good); color: var(--good); }
+  .option.incorrect .marker { border-color: var(--bad); color: var(--bad); }
+  .option .text { flex: 1; }
+
+  .text-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: rgba(255,255,255,0.02);
+    color: var(--fg);
+    font-family: inherit;
+    font-size: 1rem;
+    resize: vertical;
+    min-height: 80px;
+  }
+  .text-input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+  .row {
+    display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap;
+  }
+  button {
+    padding: 11px 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-card);
+    color: var(--fg);
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 80ms, background 120ms;
+  }
+  button:hover:not(:disabled) { transform: translateY(-1px); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.primary { background: var(--accent); color: #0c1018; font-weight: 600; border-color: var(--accent); }
+  button.primary:hover:not(:disabled) { filter: brightness(1.05); }
+  button.success { background: var(--good); color: #0c1018; font-weight: 600; border-color: var(--good); }
+  button.danger { background: var(--bad); color: #0c1018; font-weight: 600; border-color: var(--bad); }
+
+  .feedback {
+    margin-top: 20px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.04);
+    border-left: 3px solid var(--accent);
+  }
+  .feedback.correct { border-left-color: var(--good); background: rgba(94,184,127,0.08); }
+  .feedback.incorrect { border-left-color: var(--bad); background: rgba(247,122,122,0.08); }
+  .feedback .label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-muted); margin-bottom: 6px; font-weight: 600; }
+  .feedback .label.correct { color: var(--good); }
+  .feedback .label.incorrect { color: var(--bad); }
+  .feedback .text { font-size: 0.95rem; }
+
+  .results {
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .results h2 { font-size: 1.6rem; margin: 16px 0 8px; }
+  .results .score {
+    font-size: 3rem; font-weight: 700; color: var(--accent); margin: 8px 0;
+  }
+  .results .breakdown {
+    margin: 18px auto; max-width: 520px;
+    background: var(--bg-card); border-radius: 12px; padding: 18px 20px;
+    border: 1px solid var(--border); text-align: left;
+  }
+  .results .breakdown h3 { font-size: 0.85rem; text-transform: uppercase; color: var(--fg-muted); margin: 0 0 10px; }
+  .results .breakdown ol { margin: 0; padding: 0 0 0 20px; }
+  .results .breakdown li { margin-bottom: 6px; font-size: 0.92rem; }
+  .results .breakdown li.wrong { color: var(--fg); }
+  .results .breakdown li.right { color: var(--fg-muted); }
+  .results .breakdown li.wrong b { color: var(--bad); }
+  .results .breakdown li.right b { color: var(--good); }
+
+  footer { margin-top: 32px; color: var(--fg-muted); font-size: 0.78rem; text-align: center; }
+
+  @media (max-width: 540px) {
+    .q-text { font-size: 1rem; }
+    .row { flex-direction: column; }
+    .row button { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>Raft — Edge Case Quiz</h1>
+      <div class="subtitle" id="subtitle"></div>
+    </div>
+    <button onclick="restart()" id="restart-btn" style="display:none;">Restart</button>
+  </header>
+
+  <div class="progress"><div class="progress-bar" id="progress-bar"></div></div>
+
+  <div id="quiz-area"></div>
+
+  <div id="results-area" class="results" hidden></div>
+
+  <footer id="footer-info">Progress saved locally to your browser.</footer>
+</div>
+
+<script>
+// =========================================
+// Quiz data — injected at generation time.
+// Each question has:
+//   { type: "mcq"|"true_false"|"short_answer",
+//     question: "...",
+//     options: ["A","B","C","D"]   // for mcq
+//     answer: index|true/false|"text",
+//     accept_aliases: ["..."],     // for short_answer (case-insensitive contains)
+//     explanation: "..." }
+// =========================================
+const QUIZ = [{"type": "mcq", "question": "A 5-node Raft cluster has leader L on node A. The network partitions into {A, B} and {C, D, E}. Twenty seconds later, you query node E (linearizable read). What happens?", "options": ["E serves the read from its local state because it's still receiving heartbeats from A.", "E refuses or redirects: nodes {C,D,E} elected a new leader (say D) once their election timers fired; A is no longer leader because it cannot reach a majority. E forwards the read to D.", "Both sides keep their leaders since each side has quorum within itself.", "The read fails entirely until the partition heals."], "answer": 1, "explanation": "Only the {C,D,E} side has a majority (3 of 5). Their election timers fire when A's heartbeats stop reaching them; one of them wins an election (with up-to-date logs) and becomes leader. A loses majority; with CheckQuorum it steps down voluntarily. Without CheckQuorum, A still 'thinks' it's leader but cannot commit anything since no majority replies — and a careful client demanding linearizability via ReadIndex would detect this and fail. {A,B} cannot form a majority alone."}, {"type": "mcq", "question": "Leader L (term 4) appends entry X at index 10, replicates it to 2 of 4 followers, and crashes BEFORE responding to the client. What is true?", "options": ["X is committed because it reached a majority of followers (2 of 4) plus the leader = 3 of 5.", "X is committed only if the new leader is one of the two followers who received it.", "X is uncommitted from Raft's perspective. The new leader may keep X (if elected from one of the 2 who have it) or overwrite it (if elected from one of the 2 who don't).", "X is automatically rolled back when L crashes."], "answer": 2, "explanation": "An entry is committed only when the leader has REPLICATED it to a majority AND the leader has observed that majority via successful AppendEntries acks. Since L crashed before learning of the replication acks, X was not committed. Whether X survives depends on which node wins the next election. Note 2 of 4 followers + leader = 3 of 5 IS a majority by replication, but Raft's commit semantics require the leader to have ADVANCED commitIndex, which requires the leader to have observed acks. The client cannot rely on X being durable."}, {"type": "mcq", "question": "Why does Raft require a leader to commit at least one entry from its OWN current term before considering older-term entries committed?", "options": ["It's a performance optimization — committing in batches is faster.", "Without this rule, an entry replicated to a majority can later be overwritten, violating safety. Figure 8 in the paper shows the scenario.", "It's required by the FLP impossibility result.", "It prevents infinite loops during leader election."], "answer": 1, "explanation": "This is the famous Figure 8 in the Raft paper. The scenario: leader S1 in term 2 partially replicates entry E. S1 crashes. S5 wins term 3, creates different entry F. S5 crashes. S1 becomes leader again in term 4 and finishes replicating E to a majority, then commits E. S1 crashes. S5 wins again because its term-3 log is more 'up-to-date' under tie-breaking. S5 overwrites E. Without the same-term rule, E was 'committed' then lost — safety violation. Practical solution: leaders commit a no-op on election so older entries become committed indirectly under the same-term rule."}, {"type": "mcq", "question": "A follower's log diverges from the leader at index 50. The leader sends AppendEntries with prevLogIndex=50, prevLogTerm=7. The follower has term 5 at index 50. What happens?", "options": ["Follower silently overwrites its entry at index 50 with the leader's.", "Follower rejects (consistency check fails). Leader decrements nextIndex for that follower and retries with prevLogIndex=49. This continues until they find a matching index/term, then the leader sends entries from there onward, truncating the follower's divergent suffix.", "Follower forwards the conflicting entry to the leader for resolution.", "Leader must trigger a re-election to resolve the conflict."], "answer": 1, "explanation": "This is the AppendEntries consistency check + log repair mechanism. Walking back one at a time is O(divergence) RPCs; production implementations use 'conflict optimization' where the follower returns the term and first-index of its conflicting entry, letting the leader skip back further in one round trip. The Log Matching property guarantees that once they find a match, everything before is identical, so it's safe to overwrite from there forward."}, {"type": "true_false", "question": "If a Raft cluster has 5 nodes and 3 fail simultaneously (and stay down), the remaining 2 nodes can elect a new leader and continue serving writes.", "answer": false, "explanation": "A majority of 5 is 3. Two nodes cannot form a majority, so they cannot elect a leader or commit any entry. The cluster is unavailable for writes until at least one of the failed nodes recovers (giving 3 = majority again). This is intentional: Raft prefers safety over availability under partition (CP in CAP). For fintech, this is usually the right tradeoff — but it argues for 5- or 7-node deployments since 3-node clusters tolerate only a single failure."}, {"type": "true_false", "question": "A Raft leader can serve linearizable reads from local state without contacting other nodes, as long as it has been leader for more than one election timeout.", "answer": false, "explanation": "Without further safeguards this is unsafe — the leader could be partitioned and not yet realize it; another side could have already elected a new leader who committed new writes. Safe linearizable reads require either (1) ReadIndex: confirm leadership via a fresh majority heartbeat, then wait for the local apply index to reach commitIndex, or (2) lease reads: rely on a clock-bounded lease guarantee that no other leader can exist during the lease window. The naive 'I think I'm leader' check is insufficient — that's exactly the stale-leader bug."}, {"type": "mcq", "question": "You take a snapshot of the state machine at log index 1000. What MUST the snapshot contain to be safe?", "options": ["Just the serialized state machine bytes.", "Serialized state + lastIncludedIndex + lastIncludedTerm. The cluster configuration as of that index should also be captured if reconfiguration has happened.", "Serialized state + the entire log up to index 1000.", "Serialized state + the leader's current term."], "answer": 1, "explanation": "lastIncludedIndex and lastIncludedTerm are required so the AppendEntries consistency check still works at the boundary — a leader sending entries at index 1001 needs prevLogIndex=1000, prevLogTerm=lastIncludedTerm. Without lastIncludedTerm a follower restoring from snapshot can't validate. Capturing config-as-of-snapshot is required if you've added/removed nodes since the previous snapshot, otherwise a node restoring from snapshot might use the wrong membership for quorum calculations."}, {"type": "short_answer", "question": "What is the minimum number of nodes needed for a Raft cluster to tolerate F simultaneous node failures? (Answer with a formula in F.)", "answer": "2F+1", "accept_aliases": ["2F + 1", "2*F+1", "2*F + 1", "(2F)+1", "2f+1", "2 f + 1", "2 * f + 1"], "explanation": "To tolerate F failures you need 2F+1 nodes so the surviving F+1 form a majority. F=1 → 3 nodes; F=2 → 5 nodes; F=3 → 7 nodes. Even-sized clusters (4, 6) gain no fault tolerance over the next smaller odd size — 4 nodes still tolerate only 1 failure (majority is 3, surviving 3 of 4) — and add latency by requiring more acks per commit. Always pick odd. Fintech defaults: 5."}, {"type": "mcq", "question": "A client sends a 'transfer $100 from A to B' request. The leader replicates to a majority, commits, applies, and is about to reply when its NIC fails. Client times out, retries to the new leader. Without deduplication, what happens?", "options": ["The retry is a no-op because Raft handles deduplication internally.", "The transfer is applied twice: once by the original leader (already committed), once by the new leader on the retry. $200 total moves.", "The new leader rejects the request because it would create a duplicate log entry.", "Raft automatically generates a unique transaction ID on the leader."], "answer": 1, "explanation": "This is the at-least-once semantics of Raft. The client must include a (clientId, sequenceNumber) and the state machine layer must remember the latest sequence applied per client. On a duplicate, return the cached response instead of re-applying. The dedup table is part of the replicated state and must itself be snapshotted. This is non-negotiable for any system handling money — and fintech interviewers will absolutely probe it."}, {"type": "mcq", "question": "Why does Raft randomize the election timeout?", "options": ["To prevent leader prediction by adversaries.", "To make the protocol probabilistically Byzantine-fault-tolerant.", "To prevent split-vote livelock: if multiple followers' timers fire simultaneously they all become candidates and split the vote; randomization makes it likely one candidate is far enough ahead to win uncontested.", "To balance load by varying which follower becomes leader."], "answer": 2, "explanation": "If timeouts were deterministic and identical, all followers would convert to candidate at the same instant on every leader failure, vote for themselves, and no one would get a majority — repeatedly. Randomization (typical: uniform [150, 300] ms) ensures with high probability one candidate's timer fires noticeably earlier and gathers votes before the others wake up. Pre-vote and leader stickiness extensions further reduce churn."}, {"type": "mcq", "question": "You're adding a new node to a 5-node Raft cluster. The naive approach is to atomically swap from {A,B,C,D,E} to {A,B,C,D,E,F}. Why is this unsafe?", "options": ["It violates the FIFO ordering of log entries.", "Old config majority is 3 (of 5); new config majority is 4 (of 6). During the transition, two disjoint majorities can exist (e.g. {A,B,C} satisfies old; {D,E,F} satisfies new) — both could elect leaders simultaneously in the same term.", "The new node's log isn't long enough to participate in voting.", "Adding a node requires restarting all existing nodes, causing downtime."], "answer": 1, "explanation": "If different nodes apply the config change at slightly different times, the old config and new config can each produce a leader simultaneously, breaking Election Safety. Two solutions: (1) Joint consensus — go through an intermediate C_old,new requiring majority in BOTH configs; (2) single-server changes (one at a time) — majorities of consecutive configs always overlap by at least one node. Etcd/Consul use the single-server approach in practice for simplicity."}, {"type": "mcq", "question": "A 'leader stickiness' (or 'CheckQuorum + min-election-timeout') extension in production Raft addresses what specific failure mode?", "options": ["Two nodes simultaneously becoming leader in the same term.", "An isolated/partitioned follower keeps incrementing its term in failed elections, then rejoins and forces the healthy leader to step down for no good reason — causing leadership churn and brief unavailability.", "The leader's log being overwritten by a slow follower.", "Disk corruption of persisted state."], "answer": 1, "explanation": "Without these extensions: a partitioned follower runs election after election, each one bumping its currentTerm. When the partition heals, the high-term node sends RPCs to the leader; the leader sees a higher term and steps down. New election. Leadership churns even though the old leader was working fine. Solutions: (1) PreVote — don't increment term until you've confirmed you'd win; (2) leader stickiness — followers refuse to vote during a healthy leader's heartbeat window; (3) CheckQuorum — leader steps down only if it itself fails to hear from a majority, not just because someone bumped a term."}];
+const QUIZ_ID = "15ae0bdacc037c53";
+const STORAGE_KEY = `quiz:${QUIZ_ID}`;
+
+let state = {
+  currentIdx: 0,
+  responses: [],   // {questionIdx, answer, correct}
+  startTime: Date.now(),
+  finished: false,
+};
+
+function loadState() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (s && Array.isArray(s.responses)) state = s;
+  } catch (e) {}
+}
+function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+function renderMd(text) {
+  if (text == null) return "";
+  let html = String(text);
+  html = html.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  html = html.replace(/```([a-zA-Z0-9]*)\n([\s\S]*?)```/g, (m, lang, code) =>
+    `<pre><code>${code.replace(/\n$/, "")}</code></pre>`);
+  html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
+  html = html.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  html = html.replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, "<i>$1</i>");
+  html = html.replace(/\n/g, "<br>");
+  return html;
+}
+
+function renderQuestion() {
+  const idx = state.currentIdx;
+  const q = QUIZ[idx];
+  const total = QUIZ.length;
+  document.getElementById("progress-bar").style.width = `${(idx / total) * 100}%`;
+  document.getElementById("subtitle").textContent = `Question ${idx+1} of ${total}`;
+  const qa = document.getElementById("quiz-area");
+
+  const responded = state.responses.find(r => r.questionIdx === idx);
+
+  if (q.type === "mcq" || q.type === "true_false") {
+    const opts = q.type === "true_false" ? ["True", "False"] : q.options;
+    qa.innerHTML = `
+      <div class="qcard">
+        <div class="q-meta"><span>${q.type === "true_false" ? "True / False" : "Multiple choice"}</span><span>#${idx+1}</span></div>
+        <div class="q-text">${renderMd(q.question)}</div>
+        <div class="options" id="options">
+          ${opts.map((opt, i) => `
+            <div class="option" data-i="${i}" onclick="selectOption(${i})">
+              <div class="marker">${String.fromCharCode(65+i)}</div>
+              <div class="text">${renderMd(opt)}</div>
+            </div>
+          `).join("")}
+        </div>
+        <div class="row">
+          <button class="primary" id="submit-btn" onclick="submitChoice()" disabled>Submit</button>
+          <button onclick="prev()" ${idx === 0 ? "disabled" : ""}>Back</button>
+        </div>
+        <div id="feedback"></div>
+      </div>
+    `;
+
+    if (responded) {
+      // Restore previous response
+      const sel = document.querySelector(`.option[data-i="${responded.answer}"]`);
+      const correctIdx = q.type === "true_false" ? (q.answer ? 0 : 1) : q.answer;
+      document.querySelectorAll(".option").forEach((el, i) => {
+        if (i === correctIdx) el.classList.add("correct");
+        if (i === responded.answer && responded.answer !== correctIdx) el.classList.add("incorrect");
+        el.style.pointerEvents = "none";
+      });
+      document.getElementById("submit-btn").style.display = "none";
+      showFeedback(responded.correct, q.explanation);
+      addNextButton();
+    }
+  } else if (q.type === "short_answer") {
+    qa.innerHTML = `
+      <div class="qcard">
+        <div class="q-meta"><span>Short answer</span><span>#${idx+1}</span></div>
+        <div class="q-text">${renderMd(q.question)}</div>
+        <textarea class="text-input" id="text-answer" placeholder="Type your answer here..."></textarea>
+        <div class="row">
+          <button class="primary" id="submit-btn" onclick="submitText()">Submit</button>
+          <button onclick="prev()" ${idx === 0 ? "disabled" : ""}>Back</button>
+          <button onclick="skipShortAnswer()" id="skip-btn">I don't know</button>
+        </div>
+        <div id="feedback"></div>
+      </div>
+    `;
+    if (responded) {
+      document.getElementById("text-answer").value = responded.answer || "";
+      document.getElementById("text-answer").disabled = true;
+      document.getElementById("submit-btn").style.display = "none";
+      document.getElementById("skip-btn").style.display = "none";
+      showFeedback(responded.correct, q.explanation, q.answer);
+      addNextButton();
+    }
+  }
+}
+
+function selectOption(i) {
+  document.querySelectorAll(".option").forEach((el, j) => {
+    el.classList.toggle("selected", j === i);
+  });
+  document.getElementById("submit-btn").disabled = false;
+  document.getElementById("submit-btn").dataset.choice = i;
+}
+
+function submitChoice() {
+  const idx = state.currentIdx;
+  const q = QUIZ[idx];
+  const choice = parseInt(document.getElementById("submit-btn").dataset.choice, 10);
+  const correctIdx = q.type === "true_false" ? (q.answer ? 0 : 1) : q.answer;
+  const correct = choice === correctIdx;
+  state.responses = state.responses.filter(r => r.questionIdx !== idx);
+  state.responses.push({ questionIdx: idx, answer: choice, correct });
+  saveState();
+  document.querySelectorAll(".option").forEach((el, i) => {
+    if (i === correctIdx) el.classList.add("correct");
+    if (i === choice && choice !== correctIdx) el.classList.add("incorrect");
+    el.style.pointerEvents = "none";
+  });
+  document.getElementById("submit-btn").style.display = "none";
+  showFeedback(correct, q.explanation);
+  addNextButton();
+}
+
+function submitText() {
+  const idx = state.currentIdx;
+  const q = QUIZ[idx];
+  const userText = document.getElementById("text-answer").value.trim();
+  if (!userText) return;
+  const expected = (q.answer || "").toLowerCase();
+  const aliases = (q.accept_aliases || []).map(a => a.toLowerCase());
+  const userLower = userText.toLowerCase();
+  // Permissive matching: user response contains expected, or user matches alias
+  let correct = userLower.includes(expected) && expected.length > 0;
+  if (!correct && aliases.length) {
+    correct = aliases.some(a => userLower.includes(a));
+  }
+  state.responses = state.responses.filter(r => r.questionIdx !== idx);
+  state.responses.push({ questionIdx: idx, answer: userText, correct });
+  saveState();
+  document.getElementById("text-answer").disabled = true;
+  document.getElementById("submit-btn").style.display = "none";
+  document.getElementById("skip-btn").style.display = "none";
+  showFeedback(correct, q.explanation, q.answer);
+  addNextButton();
+}
+
+function skipShortAnswer() {
+  const idx = state.currentIdx;
+  const q = QUIZ[idx];
+  state.responses = state.responses.filter(r => r.questionIdx !== idx);
+  state.responses.push({ questionIdx: idx, answer: "(skipped)", correct: false });
+  saveState();
+  document.getElementById("text-answer").disabled = true;
+  document.getElementById("text-answer").value = "(skipped)";
+  document.getElementById("submit-btn").style.display = "none";
+  document.getElementById("skip-btn").style.display = "none";
+  showFeedback(false, q.explanation, q.answer);
+  addNextButton();
+}
+
+function showFeedback(correct, explanation, expected) {
+  const fb = document.getElementById("feedback");
+  if (!fb) return;
+  let inner = "";
+  if (correct) {
+    inner = `<div class="feedback correct">
+      <div class="label correct">Correct</div>
+      <div class="text">${renderMd(explanation || "Nice.")}</div>
+    </div>`;
+  } else {
+    let answerLine = "";
+    if (expected) answerLine = `<div style="margin-top:8px;"><b>Expected:</b> ${renderMd(expected)}</div>`;
+    inner = `<div class="feedback incorrect">
+      <div class="label incorrect">Not quite</div>
+      <div class="text">${renderMd(explanation || "")}${answerLine}</div>
+    </div>`;
+  }
+  fb.innerHTML = inner;
+}
+
+function addNextButton() {
+  const row = document.querySelector(".row");
+  if (!row) return;
+  const isLast = state.currentIdx === QUIZ.length - 1;
+  const next = document.createElement("button");
+  next.className = "primary";
+  next.textContent = isLast ? "See results" : "Next";
+  next.onclick = isLast ? finish : advance;
+  row.appendChild(next);
+}
+
+function advance() {
+  state.currentIdx += 1;
+  saveState();
+  renderQuestion();
+}
+function prev() {
+  if (state.currentIdx > 0) {
+    state.currentIdx -= 1;
+    saveState();
+    renderQuestion();
+  }
+}
+
+function finish() {
+  state.finished = true;
+  saveState();
+  document.getElementById("quiz-area").hidden = true;
+  document.getElementById("progress-bar").style.width = "100%";
+  document.getElementById("subtitle").textContent = "Results";
+  document.getElementById("restart-btn").style.display = "block";
+  const ra = document.getElementById("results-area");
+  ra.hidden = false;
+  const correctCount = state.responses.filter(r => r.correct).length;
+  const total = QUIZ.length;
+  const pct = Math.round((correctCount / total) * 100);
+  ra.innerHTML = `
+    <div class="score">${correctCount} / ${total}</div>
+    <h2>${pct}%</h2>
+    <p style="color:var(--fg-muted);">Time: ${Math.round((Date.now() - state.startTime) / 1000)}s</p>
+    <div class="breakdown">
+      <h3>Breakdown</h3>
+      <ol>
+        ${state.responses
+          .sort((a,b) => a.questionIdx - b.questionIdx)
+          .map(r => {
+            const q = QUIZ[r.questionIdx];
+            const cls = r.correct ? "right" : "wrong";
+            const marker = r.correct ? "<b>✓</b>" : "<b>✗</b>";
+            return `<li class="${cls}">${marker} ${renderMd(q.question.slice(0, 90))}${q.question.length > 90 ? "..." : ""}</li>`;
+          }).join("")}
+      </ol>
+    </div>
+    <div class="row" style="justify-content:center;">
+      <button class="primary" onclick="reviewWrong()">Review missed</button>
+      <button onclick="restart()">Restart all</button>
+    </div>
+  `;
+}
+
+function reviewWrong() {
+  const wrongIdx = state.responses.filter(r => !r.correct).map(r => r.questionIdx);
+  if (wrongIdx.length === 0) {
+    alert("Nothing to review — you got everything right.");
+    return;
+  }
+  state.responses = state.responses.filter(r => !wrongIdx.includes(r.questionIdx));
+  state.currentIdx = wrongIdx[0];
+  state.finished = false;
+  saveState();
+  document.getElementById("results-area").hidden = true;
+  document.getElementById("quiz-area").hidden = false;
+  document.getElementById("restart-btn").style.display = "none";
+  renderQuestion();
+}
+
+function restart() {
+  state = { currentIdx: 0, responses: [], startTime: Date.now(), finished: false };
+  saveState();
+  document.getElementById("results-area").hidden = true;
+  document.getElementById("quiz-area").hidden = false;
+  document.getElementById("restart-btn").style.display = "none";
+  renderQuestion();
+}
+
+// Init
+loadState();
+if (state.finished) finish();
+else renderQuestion();
+</script>
+</body>
+</html>

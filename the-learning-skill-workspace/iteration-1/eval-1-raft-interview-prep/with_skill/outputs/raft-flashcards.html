@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Raft Consensus — Interview Prep — Flashcards</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --bg-card: #1a1d24;
+    --bg-card-back: #1f242c;
+    --fg: #e8eaed;
+    --fg-muted: #9aa1ad;
+    --accent: #7aa2f7;
+    --good: #5eb87f;
+    --hard: #f7c97a;
+    --again: #f77a7a;
+    --easy: #6ed3d3;
+    --border: #262b34;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: ui-sans-serif, system-ui, -apple-system, "SF Pro Text", "Segoe UI", Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  .app {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px 20px 80px;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 0;
+    color: var(--fg);
+  }
+  .subtitle { color: var(--fg-muted); font-size: 0.85rem; }
+  .progress {
+    height: 4px; background: var(--border); border-radius: 999px;
+    margin-bottom: 22px; overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%; background: var(--accent);
+    width: 0%; transition: width 240ms ease;
+  }
+  .stats {
+    display: flex; gap: 16px; font-size: 0.82rem; color: var(--fg-muted);
+    margin-bottom: 18px; flex-wrap: wrap;
+  }
+  .stats span b { color: var(--fg); font-weight: 600; }
+  .card-stack {
+    perspective: 1400px;
+    margin-bottom: 24px;
+  }
+  .card {
+    position: relative;
+    min-height: 280px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 32px 28px;
+    cursor: pointer;
+    transition: transform 380ms cubic-bezier(.4,.0,.2,1), background 200ms;
+    transform-style: preserve-3d;
+    user-select: none;
+  }
+  .card.flipped { transform: rotateX(180deg); }
+  .card-face {
+    position: absolute; inset: 0;
+    padding: 32px 28px;
+    backface-visibility: hidden;
+    display: flex; flex-direction: column;
+    overflow: auto;
+  }
+  .card-front {}
+  .card-back {
+    transform: rotateX(180deg);
+    background: var(--bg-card-back);
+    border-radius: 14px;
+  }
+  .card-label {
+    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--fg-muted); margin-bottom: 14px;
+  }
+  .card-content {
+    font-size: 1.18rem;
+    color: var(--fg);
+    flex: 1;
+  }
+  .card-content code {
+    background: rgba(255,255,255,0.07);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.95em;
+  }
+  .card-content pre {
+    background: rgba(0,0,0,0.35);
+    border-radius: 8px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.9em;
+  }
+  .hint {
+    font-size: 0.78rem; color: var(--fg-muted);
+    margin-top: 12px; align-self: flex-end;
+  }
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .actions button {
+    padding: 14px 8px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-card);
+    color: var(--fg);
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 80ms, background 120ms;
+  }
+  .actions button:hover { transform: translateY(-1px); }
+  .actions button:active { transform: translateY(0); }
+  .actions .interval { display: block; font-size: 0.7rem; color: var(--fg-muted); margin-top: 4px; }
+  .btn-again { border-color: rgba(247,122,122,0.3); }
+  .btn-again:hover { background: rgba(247,122,122,0.1); }
+  .btn-hard  { border-color: rgba(247,201,122,0.3); }
+  .btn-hard:hover  { background: rgba(247,201,122,0.1); }
+  .btn-good  { border-color: rgba(94,184,127,0.3); }
+  .btn-good:hover  { background: rgba(94,184,127,0.1); }
+  .btn-easy  { border-color: rgba(110,211,211,0.3); }
+  .btn-easy:hover  { background: rgba(110,211,211,0.1); }
+
+  .actions[hidden] { display: none; }
+  .reveal-row {
+    display: flex; justify-content: center;
+  }
+  .btn-reveal {
+    padding: 14px 28px;
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    background: rgba(122,162,247,0.1);
+    color: var(--accent);
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+  }
+  .btn-reveal:hover { background: rgba(122,162,247,0.18); }
+  .reveal-row[hidden] { display: none; }
+
+  .done {
+    text-align: center;
+    padding: 60px 20px;
+  }
+  .done h2 { font-size: 1.4rem; margin: 12px 0; }
+  .done p { color: var(--fg-muted); }
+  .done button {
+    margin-top: 18px;
+    padding: 10px 18px;
+    background: var(--accent);
+    color: #0c1018;
+    font-weight: 600;
+    border: none; border-radius: 8px; cursor: pointer; font-family: inherit;
+  }
+
+  footer {
+    margin-top: 32px;
+    color: var(--fg-muted);
+    font-size: 0.78rem;
+    text-align: center;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 540px) {
+    .actions { grid-template-columns: repeat(2, 1fr); }
+    .card { min-height: 240px; }
+    .card-content { font-size: 1.05rem; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>Raft Consensus — Interview Prep</h1>
+      <div class="subtitle" id="subtitle">Click the card to flip — then rate how well you knew it.</div>
+    </div>
+  </header>
+
+  <div class="progress"><div class="progress-bar" id="progress-bar"></div></div>
+
+  <div class="stats">
+    <span>Due today: <b id="stat-due">0</b></span>
+    <span>Reviewed: <b id="stat-reviewed">0</b></span>
+    <span>Total cards: <b id="stat-total">0</b></span>
+    <span>Streak: <b id="stat-streak">0</b></span>
+  </div>
+
+  <div id="study-area">
+    <div class="card-stack" id="card-stack">
+      <div class="card" id="card" onclick="flipCard()">
+        <div class="card-face card-front">
+          <div class="card-label">Question</div>
+          <div class="card-content" id="card-front-content"></div>
+          <div class="hint">Click to reveal</div>
+        </div>
+        <div class="card-face card-back">
+          <div class="card-label">Answer</div>
+          <div class="card-content" id="card-back-content"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal-row" id="reveal-row">
+      <button class="btn-reveal" onclick="flipCard()">Show answer (or press Space)</button>
+    </div>
+
+    <div class="actions" id="actions" hidden>
+      <button class="btn-again" onclick="rate('again')">Again<span class="interval" id="int-again"></span></button>
+      <button class="btn-hard"  onclick="rate('hard')">Hard<span class="interval" id="int-hard"></span></button>
+      <button class="btn-good"  onclick="rate('good')">Good<span class="interval" id="int-good"></span></button>
+      <button class="btn-easy"  onclick="rate('easy')">Easy<span class="interval" id="int-easy"></span></button>
+    </div>
+  </div>
+
+  <div id="done-area" class="done" hidden>
+    <h2>All caught up</h2>
+    <p id="done-msg"></p>
+    <button onclick="resetSession()">Review extras</button>
+    <button onclick="clearProgress()" style="background: var(--bg-card); color: var(--fg); border: 1px solid var(--border); margin-left: 8px;">Reset all progress</button>
+  </div>
+
+  <footer>
+    <span id="storage-info"></span>
+  </footer>
+</div>
+
+<script>
+// =========================================
+// Card data — injected at generation time.
+// =========================================
+const CARDS = [{"front": "What problem does Raft solve, in one sentence?", "back": "Raft solves <b>distributed consensus</b>: getting a cluster of machines to agree on a single, totally-ordered sequence of commands (the replicated log) even when machines crash, network partitions occur, or messages are lost — assuming a strict majority can communicate."}, {"front": "What are the three roles in Raft, and what does each do?", "back": "<b>Leader</b>: handles all client writes, replicates log entries via AppendEntries RPCs, sends heartbeats.<br><b>Follower</b>: passive; responds to RPCs from leader and candidates. Does not initiate.<br><b>Candidate</b>: a follower whose election timer expired; running a leader election by requesting votes."}, {"front": "What is a <i>term</i> in Raft and why does it exist?", "back": "A monotonically increasing integer that acts as a logical clock for leadership. Each election begins a new term. Terms let nodes detect stale leaders — any RPC carrying a term lower than the receiver's current term is rejected; receiving one higher forces the receiver to step down to follower and update its term. <b>At most one leader per term.</b>"}, {"front": "What two types of timeouts drive Raft, and what triggers each?", "back": "<b>Election timeout</b> (typically 150–300ms, randomized): if a follower receives no AppendEntries (heartbeat or replication) within this window, it becomes a candidate and starts an election.<br><b>Heartbeat interval</b> (well below the election timeout, e.g. 50ms): the leader sends empty AppendEntries RPCs to all followers to keep their election timers reset."}, {"front": "Walk me through the steps of a Raft leader election.", "back": "1) Follower's election timer fires → it transitions to <b>candidate</b>, increments currentTerm, votes for itself, persists the vote.<br>2) Sends RequestVote RPCs to all peers in parallel.<br>3) Each peer grants the vote iff: (a) candidate's term ≥ peer's term, (b) peer hasn't voted in this term (or already voted for this candidate), (c) candidate's log is <b>at least as up-to-date</b> as peer's.<br>4) If candidate receives votes from a majority → becomes leader, immediately starts sending heartbeats.<br>5) If candidate sees a higher term or an AppendEntries from a valid leader → steps down.<br>6) If split vote / timeout → starts a new election with a new random timer."}, {"front": "What does \"at least as up-to-date as\" mean in the Vote-granting rule?", "back": "Compare the <b>last log entry</b> of candidate vs voter:<br>1) Whoever has the higher <b>term</b> in their last entry is more up-to-date.<br>2) If the terms tie, whoever has the longer log (higher last index) is more up-to-date.<br>This rule guarantees the new leader has every committed entry — the cornerstone of the <b>Leader Completeness</b> property."}, {"front": "What persistent state must every Raft server write to stable storage <i>before</i> responding to RPCs?", "back": "Three things:<br>1) <b>currentTerm</b> — latest term seen<br>2) <b>votedFor</b> — candidate ID voted for in this term (or null)<br>3) <b>log[]</b> — the log entries themselves<br>Without these on disk, a crash-restart can produce two leaders in the same term or lose committed entries — both safety violations."}, {"front": "What fields does an AppendEntries RPC carry, and what is each used for?", "back": "<b>term</b> — leader's term (so receiver can detect stale leader / step down)<br><b>leaderId</b> — for redirecting client requests<br><b>prevLogIndex / prevLogTerm</b> — the entry immediately preceding new ones; used for <b>consistency check</b><br><b>entries[]</b> — new entries (empty for heartbeats)<br><b>leaderCommit</b> — leader's commitIndex; lets followers advance their own commit index"}, {"front": "What is the AppendEntries consistency check?", "back": "When a follower receives AppendEntries, it checks that its log contains an entry at <b>prevLogIndex</b> whose term equals <b>prevLogTerm</b>. If not, it rejects the RPC. The leader then decrements nextIndex for that follower and retries with an earlier prevLogIndex, walking back until they find a match. This induces the <b>Log Matching Property</b>: if two logs contain an entry with the same index and term, all entries before it are identical."}, {"front": "When is a log entry considered <b>committed</b> in Raft?", "back": "An entry is committed when the <b>leader of its term</b> has replicated it to a strict majority of the cluster (including itself). Once committed, that entry will never be lost or overwritten and will eventually be applied to every state machine. Followers learn an entry is committed via the <b>leaderCommit</b> field in subsequent AppendEntries RPCs."}, {"front": "Why can't a new leader commit an entry from a previous term just by replicating it to a majority? (The Raft commit rule)", "back": "Counter-example in the paper (Figure 8): a leader could replicate an old-term entry to a majority and commit it, then crash; a different node with a longer log could win the next election and overwrite the \"committed\" entry — violating safety.<br><b>Raft's rule:</b> a leader may only mark an entry committed if at least one entry from <b>its own current term</b> has also been replicated to a majority. In practice this is solved by leaders committing a no-op entry on election so any earlier uncommitted entries become committed indirectly."}, {"front": "What is <i>log replication</i> in Raft, end to end?", "back": "1) Client sends command to leader (or is redirected).<br>2) Leader appends entry to its local log (not yet committed).<br>3) Leader sends AppendEntries to all followers in parallel.<br>4) Each follower runs the consistency check, appends, persists, replies success.<br>5) When the leader sees the entry replicated on a majority (including itself) <b>and</b> the entry is from its current term → it advances commitIndex.<br>6) Leader applies the entry to its state machine and replies to the client.<br>7) Followers learn of the new commitIndex on the next AppendEntries and apply in order."}, {"front": "What happens to in-flight (uncommitted) log entries when a leader crashes?", "back": "They are <b>not guaranteed to survive</b>. The new leader is chosen by the up-to-date rule, so it may have those entries (if they reached it before the crash) or may not. If it doesn't, it will overwrite any conflicting entries on followers via the consistency check + truncation. The original client request is effectively lost from Raft's perspective — clients must use idempotent request IDs and retry on the new leader, otherwise they may double-apply."}, {"front": "What does the new leader do with <i>committed</i> entries it doesn't yet know are committed?", "back": "The new leader has them in its log (the up-to-date rule guarantees this — every committed entry must be on a majority, and any future leader must come from that majority). It just hasn't yet learned they're committed. The standard technique is to commit a <b>no-op entry</b> at the start of its term: once that no-op is replicated to a majority, all preceding entries from earlier terms become committed transitively, since now the new-term commit rule is satisfied."}, {"front": "Network partition: a 5-node cluster splits into 3 (with leader L) and 2. What happens?", "back": "<b>3-node side</b>: still has a majority, L stays leader, accepts writes, commits them. Cluster makes progress.<br><b>2-node side</b>: no majority. Followers' election timers fire, they become candidates, but can never get majority votes. They keep starting fresh elections; their term keeps climbing. They cannot commit anything; they reject client writes (or redirect, or hang).<br><b>When partition heals</b>: the 2-node side has higher terms → contacting them causes the leader to step down (if their term > leader's). Re-election occurs; the new leader (likely from the 3-node side, by up-to-date rule) wins. The minority side's logs are truncated where they diverge from the new leader."}, {"front": "What is a <i>split vote</i> and how does Raft prevent livelock from it?", "back": "If multiple followers' election timers fire near-simultaneously, they all become candidates and split the vote so no one gets a majority. Raft uses <b>randomized election timeouts</b> (e.g., uniform random in [150, 300] ms) so that on the next round one candidate is very likely to time out first and start its election before others, gathering votes uncontested. Without randomization, perfectly synchronized timeouts would loop forever."}, {"front": "What are the five <b>safety properties</b> Raft guarantees?", "back": "1) <b>Election Safety</b>: at most one leader per term.<br>2) <b>Leader Append-Only</b>: a leader never overwrites or deletes entries in its own log; only appends.<br>3) <b>Log Matching</b>: if two logs contain an entry with the same index and term, all earlier entries are identical.<br>4) <b>Leader Completeness</b>: if an entry is committed in term T, it appears in the logs of all leaders in terms > T.<br>5) <b>State Machine Safety</b>: if any server has applied an entry at index i to its state machine, no other server will ever apply a different entry at index i."}, {"front": "Why does Raft snapshot, and what does a snapshot contain?", "back": "<b>Why</b>: the log grows unboundedly. Without compaction, restart and recovery time grow linearly with history; disk fills. Snapshots truncate the log of all entries up to a point.<br><b>Contents</b>: (1) a serialized state-machine snapshot at some index, (2) <b>lastIncludedIndex</b> + <b>lastIncludedTerm</b> (the entry just before the snapshot, needed for AppendEntries consistency checks), (3) optionally cluster configuration. After the snapshot is durable, the log is truncated up to lastIncludedIndex."}, {"front": "What is the InstallSnapshot RPC and when is it used?", "back": "When a leader needs to bring a slow/lagging follower up to date, but the follower's nextIndex is so far behind that the leader has already discarded those entries (snapshotted them), it streams the snapshot via <b>InstallSnapshot</b> instead of AppendEntries. The follower replaces its state with the snapshot, sets its log to start at lastIncludedIndex, and resumes normal AppendEntries replication after that. Useful for new nodes joining and for nodes returning from long downtime."}, {"front": "How does Raft handle membership changes safely?", "back": "Naive simultaneous reconfiguration can produce two disjoint majorities (= two leaders). Raft offers two safe approaches:<br><b>Joint consensus</b> (paper): transition through an intermediate config C_old,new that requires majorities of <i>both</i> old and new configurations to commit anything. Once C_old,new is committed, switch to C_new.<br><b>Single-server changes</b> (more common in practice, e.g. etcd): add or remove one server at a time; majorities of consecutive configs always overlap, so safety is preserved without the intermediate config."}, {"front": "What is a <i>linearizable read</i> in Raft and what's the cheap way to do it?", "back": "A linearizable read returns a value that reflects all writes committed before the read started. Going through full Raft consensus for every read is expensive, so two cheaper safe options:<br><b>1) ReadIndex</b>: leader (a) confirms it's still leader by exchanging heartbeats with a majority, (b) records its current commitIndex as readIndex, (c) waits until its state machine has applied up to readIndex, (d) serves the read.<br><b>2) Lease read</b>: under a clock-skew assumption, leader trusts a lease (granted by hearing from a majority) and serves reads locally. Faster, but trades off on clock-bound assumptions — many fintech systems avoid it."}, {"front": "What is the <i>stale read</i> hazard if you read from a follower?", "back": "A follower may not have learned of recent commits (its commitIndex lags the leader's), or — worse — may not realize the leader has changed and could be serving from a stale state. Raft does not natively guarantee linearizable follower reads. To make follower reads safe, the follower must (a) ask the leader for the current commitIndex via a ReadIndex-like exchange, then (b) wait until its own state machine has caught up to that index before responding."}, {"front": "How are client commands made <b>exactly-once</b> in Raft?", "back": "Raft itself only guarantees <i>at-least-once</i> apply (because clients retry on leader change / dropped responses). The state machine layer must implement deduplication: the client tags every request with a monotonic <b>(clientId, sequenceNumber)</b>. The leader's state machine remembers the latest seq applied per client; if it sees a duplicate, it returns the cached response without re-applying. The dedup table itself must be replicated as part of state-machine state (and snapshotted)."}, {"front": "What is the <i>PreVote</i> extension and what problem does it solve?", "back": "<b>Problem</b>: a partitioned follower's election timer keeps firing, it keeps incrementing its term, eventually rejoins, and its high term forces the current leader to step down — causing a needless leadership change.<br><b>PreVote</b>: before incrementing its term and starting a real election, the candidate runs a non-binding \"would you vote for me?\" round. Only if a majority would, does it actually increment term and start the election. Cuts spurious churn from rejoining nodes. Used in etcd, Consul, TiKV."}, {"front": "What is <i>leader stickiness</i> / <i>CheckQuorum</i> in Raft, and why does it matter?", "back": "<b>CheckQuorum</b>: the leader periodically checks it can still hear from a majority (heartbeat acks). If it can't, it steps down voluntarily — preventing a partitioned leader from believing it's still leader and serving stale ReadIndex reads.<br><b>Leader stickiness</b> (related): followers refuse to grant votes to other candidates if they have heard from a healthy leader within the minimum election timeout, even if the candidate's term is higher. Combined with PreVote, this drastically reduces unnecessary leader changes."}, {"front": "What's the realistic <b>availability</b> profile of a 5-node Raft cluster?", "back": "Tolerates <b>2 node failures</b> (still has 3 = majority of 5). On leader failure, write availability stalls for ~one election timeout (typically 150–300ms randomized + RTT). Reads can stall similarly if linearizable. Network partition that isolates the leader on the minority side: minority side is unavailable for writes; majority side elects a new leader and serves. <b>2 simultaneous failures on a 3-node cluster = total unavailability.</b> This is why fintech production deployments are 5 nodes (or 7), not 3."}];
+const DECK_ID = "1af79193bb821f73";
+
+// =========================================
+// Simple SM-2-inspired scheduler (with localStorage).
+// State per card: { ef, interval, due, reps, lapses }
+// =========================================
+const STORAGE_KEY = `flashcards:${DECK_ID}`;
+const STREAK_KEY  = `flashcards-streak:${DECK_ID}`;
+
+function loadState() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    return s;
+  } catch (e) { return {}; }
+}
+function saveState(s) { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); }
+function todayDate() { return new Date().toISOString().slice(0,10); }
+function daysFromNow(n) {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return d.toISOString().slice(0,10);
+}
+
+function getCardState(idx) {
+  const s = loadState();
+  return s[idx] || { ef: 2.5, interval: 0, due: todayDate(), reps: 0, lapses: 0 };
+}
+function setCardState(idx, cs) {
+  const s = loadState();
+  s[idx] = cs;
+  saveState(s);
+}
+
+function nextIntervals(cs) {
+  // Show user the projected interval for each rating.
+  const ef = cs.ef;
+  return {
+    again: 0,
+    hard: Math.max(1, Math.round(cs.interval * 1.2)),
+    good: cs.interval === 0 ? 1 : (cs.interval === 1 ? 3 : Math.round(cs.interval * ef)),
+    easy: cs.interval === 0 ? 3 : Math.round(cs.interval * ef * 1.5),
+  };
+}
+
+function applyRating(cs, rating) {
+  const next = { ...cs };
+  switch (rating) {
+    case "again":
+      next.lapses += 1;
+      next.interval = 0;
+      next.ef = Math.max(1.3, next.ef - 0.2);
+      next.due = todayDate();
+      break;
+    case "hard":
+      next.interval = Math.max(1, Math.round(cs.interval * 1.2));
+      next.ef = Math.max(1.3, next.ef - 0.15);
+      next.due = daysFromNow(next.interval);
+      break;
+    case "good":
+      next.interval = cs.interval === 0 ? 1 : (cs.interval === 1 ? 3 : Math.round(cs.interval * cs.ef));
+      next.due = daysFromNow(next.interval);
+      break;
+    case "easy":
+      next.interval = cs.interval === 0 ? 3 : Math.round(cs.interval * cs.ef * 1.5);
+      next.ef = next.ef + 0.15;
+      next.due = daysFromNow(next.interval);
+      break;
+  }
+  next.reps += 1;
+  return next;
+}
+
+// =========================================
+// Session management
+// =========================================
+let queue = [];
+let currentIdx = null;
+let reviewedThisSession = 0;
+let revealed = false;
+
+function buildQueue() {
+  const today = todayDate();
+  const due = [];
+  for (let i = 0; i < CARDS.length; i++) {
+    const cs = getCardState(i);
+    if (cs.due <= today) due.push(i);
+  }
+  // Shuffle for variety
+  for (let i = due.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [due[i], due[j]] = [due[j], due[i]];
+  }
+  return due;
+}
+
+function showCard(idx) {
+  currentIdx = idx;
+  revealed = false;
+  const card = CARDS[idx];
+  document.getElementById("card-front-content").innerHTML = renderMd(card.front);
+  document.getElementById("card-back-content").innerHTML = renderMd(card.back);
+  document.getElementById("card").classList.remove("flipped");
+  document.getElementById("reveal-row").hidden = false;
+  document.getElementById("actions").hidden = true;
+  // Update interval projections
+  const cs = getCardState(idx);
+  const proj = nextIntervals(cs);
+  document.getElementById("int-again").textContent = "<10m";
+  document.getElementById("int-hard").textContent  = `${proj.hard}d`;
+  document.getElementById("int-good").textContent  = `${proj.good}d`;
+  document.getElementById("int-easy").textContent  = `${proj.easy}d`;
+}
+
+function flipCard() {
+  if (currentIdx === null) return;
+  if (!revealed) {
+    document.getElementById("card").classList.add("flipped");
+    document.getElementById("reveal-row").hidden = true;
+    document.getElementById("actions").hidden = false;
+    revealed = true;
+  }
+}
+
+function rate(rating) {
+  if (currentIdx === null || !revealed) return;
+  const cs = getCardState(currentIdx);
+  const next = applyRating(cs, rating);
+  setCardState(currentIdx, next);
+  reviewedThisSession += 1;
+  if (rating === "again") {
+    queue.push(currentIdx);
+  }
+  updateStats();
+  advance();
+}
+
+function advance() {
+  while (queue.length > 0) {
+    const idx = queue.shift();
+    const cs = getCardState(idx);
+    if (cs.due <= todayDate() || queue.includes(idx)) {
+      showCard(idx);
+      return;
+    }
+  }
+  showDone();
+}
+
+function showDone() {
+  document.getElementById("study-area").hidden = true;
+  document.getElementById("done-area").hidden = false;
+  const msg = `You reviewed ${reviewedThisSession} card${reviewedThisSession===1?"":"s"} today. Come back tomorrow to keep your streak.`;
+  document.getElementById("done-msg").textContent = msg;
+  bumpStreak();
+}
+
+function resetSession() {
+  // Build a queue of all cards regardless of due date
+  queue = [];
+  for (let i = 0; i < CARDS.length; i++) queue.push(i);
+  for (let i = queue.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [queue[i], queue[j]] = [queue[j], queue[i]];
+  }
+  document.getElementById("done-area").hidden = true;
+  document.getElementById("study-area").hidden = false;
+  reviewedThisSession = 0;
+  updateStats();
+  advance();
+}
+
+function clearProgress() {
+  if (!confirm("Clear all progress for this deck?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(STREAK_KEY);
+  location.reload();
+}
+
+function updateStats() {
+  document.getElementById("stat-total").textContent = CARDS.length;
+  document.getElementById("stat-reviewed").textContent = reviewedThisSession;
+  const today = todayDate();
+  let due = 0;
+  for (let i = 0; i < CARDS.length; i++) {
+    const cs = getCardState(i);
+    if (cs.due <= today) due += 1;
+  }
+  document.getElementById("stat-due").textContent = Math.max(0, due - reviewedThisSession + queue.length);
+  const total = CARDS.length;
+  const reviewed = reviewedThisSession;
+  document.getElementById("progress-bar").style.width = `${total === 0 ? 0 : Math.min(100, (reviewed / Math.max(1, due + reviewed)) * 100)}%`;
+  // Streak
+  const streak = parseInt(localStorage.getItem(STREAK_KEY) || "0", 10);
+  document.getElementById("stat-streak").textContent = streak;
+}
+
+function bumpStreak() {
+  const lastKey = STREAK_KEY + ":last";
+  const last = localStorage.getItem(lastKey);
+  const today = todayDate();
+  if (last === today) return;
+  let streak = parseInt(localStorage.getItem(STREAK_KEY) || "0", 10);
+  const yesterday = daysFromNow(-1);
+  if (last === yesterday) streak += 1;
+  else if (last !== today) streak = 1;
+  localStorage.setItem(STREAK_KEY, streak.toString());
+  localStorage.setItem(lastKey, today);
+  document.getElementById("stat-streak").textContent = streak;
+}
+
+// Tiny markdown rendering: code fences, inline code, line breaks.
+function renderMd(text) {
+  if (text == null) return "";
+  let html = String(text);
+  html = html.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  // Code fences
+  html = html.replace(/```([a-zA-Z0-9]*)\n([\s\S]*?)```/g, (m, lang, code) =>
+    `<pre><code>${code.replace(/\n$/, "")}</code></pre>`);
+  // Inline code
+  html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
+  // Bold
+  html = html.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  // Italic
+  html = html.replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, "<i>$1</i>");
+  // Line breaks for non-code regions
+  html = html.replace(/\n/g, "<br>");
+  return html;
+}
+
+// Keyboard shortcuts
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+  if (e.code === "Space" || e.key === "Enter") {
+    e.preventDefault();
+    if (!revealed) flipCard();
+    return;
+  }
+  if (!revealed) return;
+  if (e.key === "1") rate("again");
+  if (e.key === "2") rate("hard");
+  if (e.key === "3") rate("good");
+  if (e.key === "4") rate("easy");
+});
+
+// Init
+function init() {
+  document.getElementById("storage-info").textContent =
+    "Progress saved locally to your browser. Press 1/2/3/4 = Again/Hard/Good/Easy. Space to flip.";
+  queue = buildQueue();
+  updateStats();
+  if (queue.length === 0) {
+    showDone();
+    document.getElementById("done-msg").textContent = "No cards due today. Come back tomorrow, or click below to review extras.";
+  } else {
+    advance();
+  }
+}
+init();
+</script>
+</body>
+</html>

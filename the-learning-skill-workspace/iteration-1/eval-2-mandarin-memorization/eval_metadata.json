@@ -1,0 +1,14 @@
+{
+  "eval_id": 2,
+  "eval_name": "mandarin-memorization",
+  "prompt": "I'm teaching myself basic Mandarin Chinese and I'm trying to memorize the 100 most common characters so I can recognize them in context. I just keep forgetting them between sessions. I have about 30 minutes a day, every day, for as long as it takes. I'd love a real system — not just a list to stare at. Help me make this stick.",
+  "assertions": [
+    "Response treats this as a remember-it / memorization goal, not a conceptual-understanding goal",
+    "Response generates an Anki deck (TSV) or HTML flashcards file with at least 20 actual cards (not just placeholder text), each containing the character, pinyin, and meaning at minimum",
+    "Response generates a spaced-repetition schedule (markdown and/or .ics)",
+    "Response provides memory-encoding strategies beyond rote review (radicals, mnemonics, chunking by category, or similar) — not just 'review the list'",
+    "Response provides a concrete daily 30-min protocol the user can follow (e.g. structured into review + new material + recall test)",
+    "Response either uses the actual generation scripts (generate_anki_deck.py, generate_flashcards_html.py, generate_schedule.py) or creates equivalent artifacts manually",
+    "Response acknowledges the user has indefinite time horizon (rather than imposing an artificial deadline)"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "eval_id": 3,
+  "eval_name": "rust-cli-roadmap",
+  "prompt": "I want to learn enough Rust over the next 8 weeks to ship a small CLI tool I've been wanting to build — a markdown linter for my company's docs style guide. I have about 5 hours per week. I have a lot of Python and TypeScript experience (12 years), but Rust ownership has stumped me twice when I've tried it before — I bounced off it both times. Make me a real plan, and let's get started today.",
+  "assertions": [
+    "Response produces an 8-week roadmap in markdown form with clear stages and checkpoints (not just 'study this for a while, then move on')",
+    "Response calibrates the plan to ~5 hours/week (40 hours total), not a 100-hour fantasy plan",
+    "Response treats ownership as a specifically-flagged weak point and addresses it with deliberate practice early (not 'read chapter 4 and you'll be fine')",
+    "Response includes specific named resources (books, courses, doc sections, exercises like Rustlings or Exercism) — not just 'find a Rust tutorial'",
+    "Response ties checkpoints to concrete artifacts (working code, exercises completed, etc.) rather than 'feel comfortable with X'",
+    "Response saves the roadmap to a markdown file on disk",
+    "Response starts the first session today rather than only handing over a plan",
+    "Response asks the user to engage actively (a starting question, an exercise, or running through a concept) rather than ending with 'good luck'"
+  ]
+}

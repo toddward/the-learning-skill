@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Concurrent Transactions & Isolation Levels — Flashcards</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --bg-card: #1a1d24;
+    --bg-card-back: #1f242c;
+    --fg: #e8eaed;
+    --fg-muted: #9aa1ad;
+    --accent: #7aa2f7;
+    --good: #5eb87f;
+    --hard: #f7c97a;
+    --again: #f77a7a;
+    --easy: #6ed3d3;
+    --border: #262b34;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: ui-sans-serif, system-ui, -apple-system, "SF Pro Text", "Segoe UI", Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  .app {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px 20px 80px;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 0;
+    color: var(--fg);
+  }
+  .subtitle { color: var(--fg-muted); font-size: 0.85rem; }
+  .progress {
+    height: 4px; background: var(--border); border-radius: 999px;
+    margin-bottom: 22px; overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%; background: var(--accent);
+    width: 0%; transition: width 240ms ease;
+  }
+  .stats {
+    display: flex; gap: 16px; font-size: 0.82rem; color: var(--fg-muted);
+    margin-bottom: 18px; flex-wrap: wrap;
+  }
+  .stats span b { color: var(--fg); font-weight: 600; }
+  .card-stack {
+    perspective: 1400px;
+    margin-bottom: 24px;
+  }
+  .card {
+    position: relative;
+    min-height: 280px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 32px 28px;
+    cursor: pointer;
+    transition: transform 380ms cubic-bezier(.4,.0,.2,1), background 200ms;
+    transform-style: preserve-3d;
+    user-select: none;
+  }
+  .card.flipped { transform: rotateX(180deg); }
+  .card-face {
+    position: absolute; inset: 0;
+    padding: 32px 28px;
+    backface-visibility: hidden;
+    display: flex; flex-direction: column;
+    overflow: auto;
+  }
+  .card-front {}
+  .card-back {
+    transform: rotateX(180deg);
+    background: var(--bg-card-back);
+    border-radius: 14px;
+  }
+  .card-label {
+    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--fg-muted); margin-bottom: 14px;
+  }
+  .card-content {
+    font-size: 1.18rem;
+    color: var(--fg);
+    flex: 1;
+  }
+  .card-content code {
+    background: rgba(255,255,255,0.07);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.95em;
+  }
+  .card-content pre {
+    background: rgba(0,0,0,0.35);
+    border-radius: 8px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.9em;
+  }
+  .hint {
+    font-size: 0.78rem; color: var(--fg-muted);
+    margin-top: 12px; align-self: flex-end;
+  }
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .actions button {
+    padding: 14px 8px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-card);
+    color: var(--fg);
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 80ms, background 120ms;
+  }
+  .actions button:hover { transform: translateY(-1px); }
+  .actions button:active { transform: translateY(0); }
+  .actions .interval { display: block; font-size: 0.7rem; color: var(--fg-muted); margin-top: 4px; }
+  .btn-again { border-color: rgba(247,122,122,0.3); }
+  .btn-again:hover { background: rgba(247,122,122,0.1); }
+  .btn-hard  { border-color: rgba(247,201,122,0.3); }
+  .btn-hard:hover  { background: rgba(247,201,122,0.1); }
+  .btn-good  { border-color: rgba(94,184,127,0.3); }
+  .btn-good:hover  { background: rgba(94,184,127,0.1); }
+  .btn-easy  { border-color: rgba(110,211,211,0.3); }
+  .btn-easy:hover  { background: rgba(110,211,211,0.1); }
+
+  .actions[hidden] { display: none; }
+  .reveal-row {
+    display: flex; justify-content: center;
+  }
+  .btn-reveal {
+    padding: 14px 28px;
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    background: rgba(122,162,247,0.1);
+    color: var(--accent);
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+  }
+  .btn-reveal:hover { background: rgba(122,162,247,0.18); }
+  .reveal-row[hidden] { display: none; }
+
+  .done {
+    text-align: center;
+    padding: 60px 20px;
+  }
+  .done h2 { font-size: 1.4rem; margin: 12px 0; }
+  .done p { color: var(--fg-muted); }
+  .done button {
+    margin-top: 18px;
+    padding: 10px 18px;
+    background: var(--accent);
+    color: #0c1018;
+    font-weight: 600;
+    border: none; border-radius: 8px; cursor: pointer; font-family: inherit;
+  }
+
+  footer {
+    margin-top: 32px;
+    color: var(--fg-muted);
+    font-size: 0.78rem;
+    text-align: center;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 540px) {
+    .actions { grid-template-columns: repeat(2, 1fr); }
+    .card { min-height: 240px; }
+    .card-content { font-size: 1.05rem; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>Concurrent Transactions & Isolation Levels</h1>
+      <div class="subtitle" id="subtitle">Click the card to flip — then rate how well you knew it.</div>
+    </div>
+  </header>
+
+  <div class="progress"><div class="progress-bar" id="progress-bar"></div></div>
+
+  <div class="stats">
+    <span>Due today: <b id="stat-due">0</b></span>
+    <span>Reviewed: <b id="stat-reviewed">0</b></span>
+    <span>Total cards: <b id="stat-total">0</b></span>
+    <span>Streak: <b id="stat-streak">0</b></span>
+  </div>
+
+  <div id="study-area">
+    <div class="card-stack" id="card-stack">
+      <div class="card" id="card" onclick="flipCard()">
+        <div class="card-face card-front">
+          <div class="card-label">Question</div>
+          <div class="card-content" id="card-front-content"></div>
+          <div class="hint">Click to reveal</div>
+        </div>
+        <div class="card-face card-back">
+          <div class="card-label">Answer</div>
+          <div class="card-content" id="card-back-content"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal-row" id="reveal-row">
+      <button class="btn-reveal" onclick="flipCard()">Show answer (or press Space)</button>
+    </div>
+
+    <div class="actions" id="actions" hidden>
+      <button class="btn-again" onclick="rate('again')">Again<span class="interval" id="int-again"></span></button>
+      <button class="btn-hard"  onclick="rate('hard')">Hard<span class="interval" id="int-hard"></span></button>
+      <button class="btn-good"  onclick="rate('good')">Good<span class="interval" id="int-good"></span></button>
+      <button class="btn-easy"  onclick="rate('easy')">Easy<span class="interval" id="int-easy"></span></button>
+    </div>
+  </div>
+
+  <div id="done-area" class="done" hidden>
+    <h2>All caught up</h2>
+    <p id="done-msg"></p>
+    <button onclick="resetSession()">Review extras</button>
+    <button onclick="clearProgress()" style="background: var(--bg-card); color: var(--fg); border: 1px solid var(--border); margin-left: 8px;">Reset all progress</button>
+  </div>
+
+  <footer>
+    <span id="storage-info"></span>
+  </footer>
+</div>
+
+<script>
+// =========================================
+// Card data — injected at generation time.
+// =========================================
+const CARDS = [{"front": "What does <b>isolation</b> in ACID actually guarantee?", "back": "It defines what concurrent transactions are <i>allowed to see of each other's in-flight work</i>. Stricter isolation means transactions appear more 'alone' on the database; weaker isolation lets them see more of each other and is faster.<br><br><b>Key mental model:</b> isolation is a contract about which <i>anomalies</i> are prevented, not a single 'level of correctness.'", "tags": ["concepts", "fundamentals"]}, {"front": "Define a <b>dirty read</b>. Give a concrete example.", "back": "Reading a row that another transaction has written but <i>not committed</i>. If that other transaction rolls back, you read a value that never existed.<br><br><b>Example:</b> Tx1 sets balance=0, Tx2 reads balance=0, Tx1 rolls back to balance=100. Tx2 acted on a phantom value.", "tags": ["anomalies"]}, {"front": "Define a <b>non-repeatable read</b>.", "back": "Within one transaction, you read row R twice and get different values because another transaction <i>committed</i> an UPDATE to R between your two reads.<br><br>Different from dirty read: the data you saw was real (committed). It just changed under you.", "tags": ["anomalies"]}, {"front": "Define a <b>phantom read</b>.", "back": "You run the same query (e.g. <code>SELECT ... WHERE status='open'</code>) twice in one transaction and the <i>set of rows</i> changes because another transaction inserted (or deleted) rows matching the predicate.<br><br>Non-repeatable read = same row changed. Phantom = different rows appear/disappear.", "tags": ["anomalies"]}, {"front": "Define a <b>write skew</b> anomaly.", "back": "Two transactions read overlapping data, each makes a decision based on what they read, and each writes to <i>different rows</i> — so they don't conflict at the row level — but the combined result violates an invariant that depended on what the other read.<br><br><b>Classic example:</b> hospital on-call rule says at least one doctor must be on call. Two doctors both read 'two on call,' both go off call. Now zero. No row collision, but rule broken.", "tags": ["anomalies"]}, {"front": "Order the four classic SQL isolation levels from weakest to strongest, and name what each <i>prevents</i>.", "back": "1. <b>Read Uncommitted</b> — prevents nothing extra (dirty reads allowed in the spec).<br>2. <b>Read Committed</b> — prevents dirty reads.<br>3. <b>Repeatable Read</b> — prevents dirty + non-repeatable reads.<br>4. <b>Serializable</b> — prevents all of the above + phantoms; behavior is equivalent to <i>some serial order</i> of the transactions.", "tags": ["levels", "fundamentals"]}, {"front": "What's Postgres's <b>default</b> isolation level, and what's notable about it?", "back": "<b>Read Committed.</b> Each statement sees a fresh snapshot taken at <i>statement start</i>. So within one transaction, two SELECTs can see different states. This means non-repeatable reads and phantoms are still possible at the default level.", "tags": ["postgres", "levels"]}, {"front": "Explain the difference between Postgres's <b>Repeatable Read</b> and the SQL standard's Repeatable Read.", "back": "Postgres's RR is actually <b>snapshot isolation</b> — the whole transaction sees one snapshot taken at the first statement, so it prevents non-repeatable reads <i>and</i> phantoms (stronger than the standard). But it doesn't prevent <b>write skew</b> — that requires Serializable.", "tags": ["postgres", "levels", "snapshot-isolation"]}, {"front": "What is <b>snapshot isolation (SI)</b> in plain language?", "back": "Each transaction sees a consistent 'photo' of the database taken at its start. Concurrent writers don't block readers, and readers don't block writers. Conflicts are detected only when two transactions try to write the same row (first-committer-wins).<br><br>Implemented with MVCC: multiple row versions tagged with transaction IDs.", "tags": ["snapshot-isolation", "mvcc"]}, {"front": "Snapshot isolation prevents dirty reads, non-repeatable reads, and phantoms — so why isn't it equivalent to Serializable?", "back": "Because SI checks for <i>write-write conflicts on the same row</i>, but it doesn't catch <b>write skew</b>: two transactions reading the same data, then writing <i>different rows</i> in a way that, together, breaks an invariant.<br><br>SI gives each transaction a consistent view, but the combined effect of all transactions can still be non-serializable.", "tags": ["snapshot-isolation", "write-skew"]}, {"front": "What does Postgres's <b>Serializable (SSI)</b> add on top of Repeatable Read?", "back": "<b>Serializable Snapshot Isolation</b> tracks read-write dependencies between concurrent transactions. If it detects a dependency cycle that could produce a non-serializable outcome (e.g. write skew), it <b>aborts</b> one transaction with <code>SQLSTATE 40001 (serialization_failure)</code>. The application is expected to retry.", "tags": ["postgres", "serializable", "ssi"]}, {"front": "What is <b>MVCC</b> and what problem does it solve?", "back": "Multi-Version Concurrency Control. Instead of locking rows for reads, the database keeps multiple versions of each row tagged with transaction IDs (<code>xmin</code>/<code>xmax</code> in Postgres). A reader picks the version visible to its snapshot.<br><br><b>Solves:</b> readers never block writers, writers never block readers. Lock contention drops dramatically vs. pure locking.", "tags": ["mvcc", "internals"]}, {"front": "In Postgres MVCC, what do <code>xmin</code> and <code>xmax</code> mean on a row version?", "back": "<b>xmin</b>: the transaction ID that <i>created</i> this row version (the INSERT or UPDATE that produced it).<br><b>xmax</b>: the transaction ID that <i>marked it for deletion</i> (an UPDATE that superseded it, or a DELETE). 0 means still live.<br><br>Visibility = does the snapshot consider xmin committed and xmax not-committed-or-zero?", "tags": ["mvcc", "postgres", "internals"]}, {"front": "Why does Postgres need <b>VACUUM</b>? What does it have to do with MVCC?", "back": "MVCC creates dead row versions every time you UPDATE or DELETE. VACUUM reclaims space by removing dead versions that are no longer visible to any active transaction. Without VACUUM, the table grows forever (bloat) and statistics drift.<br><br>Autovacuum runs this in the background; long-running transactions block it because they keep old versions 'visible.'", "tags": ["mvcc", "postgres", "operations"]}, {"front": "Postgres uses MVCC. SQL Server's default uses <b>locking</b>. Briefly contrast the trade-offs.", "back": "<b>MVCC (Postgres):</b> readers don't block writers, low contention; cost is bloat + VACUUM, plus weaker default isolation guarantees against write skew.<br><br><b>Locking (SQL Server default):</b> stronger contention guarantees, simpler reasoning at higher levels; cost is reader-writer blocking which hurts throughput. (SQL Server also offers an MVCC-style READ COMMITTED SNAPSHOT.)", "tags": ["mvcc", "comparison"]}, {"front": "When should you reach for <b>Serializable</b> in Postgres?", "back": "When your transaction's correctness depends on a multi-row invariant that could be violated by write skew. Examples: 'at least one X must exist,' 'sum of these rows must equal that row,' 'no overlapping bookings.'<br><br>Cost: the application <i>must</i> handle <code>40001</code> retries, and contention rises under load.", "tags": ["serializable", "patterns"]}, {"front": "What does <code>SELECT ... FOR UPDATE</code> do, and when is it useful at Read Committed?", "back": "Acquires a row-level write lock on the rows the SELECT returns. Other transactions that try to UPDATE/DELETE those rows (or also FOR UPDATE) will block.<br><br><b>Use it</b> at Read Committed to prevent lost-update / write-skew anomalies on a known set of rows: 'I'm about to UPDATE based on what I just read, so lock those rows now.'", "tags": ["locking", "patterns"]}, {"front": "In Postgres at <b>Read Committed</b>, you run an UPDATE with a WHERE clause. Another transaction commits a change to one of the matching rows after your snapshot started. What happens?", "back": "Postgres uses an <b>UPDATE re-check</b>: the row's predicate is re-evaluated against the <i>latest committed version</i>. If it still matches, the UPDATE proceeds against that latest version (<i>not</i> a stale snapshot). If it no longer matches, the row is skipped.<br><br>This is why Read Committed mostly avoids lost updates on UPDATEs — but it doesn't help with read-then-write app logic.", "tags": ["postgres", "read-committed", "internals"]}, {"front": "What's a <b>lost update</b>? At which Postgres isolation levels can it happen, and how do you prevent it?", "back": "Lost update: Tx1 reads X=10, Tx2 reads X=10, Tx1 writes X=11, Tx2 writes X=11 — Tx1's update vanished.<br><br>At Read Committed, the read-then-write at the application level can lose updates. Prevent with: (a) <code>SELECT ... FOR UPDATE</code>, (b) atomic SQL like <code>UPDATE accounts SET balance = balance - 10</code>, (c) Repeatable Read or Serializable (which detect and abort).", "tags": ["anomalies", "patterns"]}, {"front": "What is a <b>serialization failure</b> (<code>SQLSTATE 40001</code>) and how should an app handle it?", "back": "Postgres aborts a Repeatable Read or Serializable transaction because it detected a conflict (write-write or, at SSI, a dangerous read-write dependency). The transaction's effects are rolled back.<br><br><b>App handling:</b> catch the error, <i>retry the whole transaction</i> from the beginning (with a small backoff, capped at maybe 3–5 attempts). Don't just retry the failed statement — the snapshot is dead.", "tags": ["serializable", "patterns", "errors"]}, {"front": "Compare these three for the <b>read-modify-write</b> pattern: <code>UPDATE balance = balance - 10</code>, <code>SELECT FOR UPDATE</code> + <code>UPDATE</code>, and Serializable isolation.", "back": "<b>Atomic UPDATE expression:</b> safest, no app logic needed, fastest — use whenever the write is a function of current state.<br><br><b>SELECT FOR UPDATE:</b> needed when you must read intermediate values into the app, do branching, then write. Locks the row; other readers can still read at Read Committed.<br><br><b>Serializable:</b> needed when correctness depends on rows you don't directly write (write-skew shape). Pay the retry cost.", "tags": ["patterns", "decision-rules"]}, {"front": "Mnemonic: name the four anomalies in order of 'increasing weirdness' (and the level that finally stops each).", "back": "1. <b>Dirty read</b> → stopped by <b>Read Committed</b><br>2. <b>Non-repeatable read</b> → stopped by <b>Repeatable Read</b><br>3. <b>Phantom read</b> → stopped by <b>Serializable</b> (and by Postgres's RR specifically)<br>4. <b>Write skew</b> → stopped only by <b>Serializable</b>", "tags": ["mnemonic", "summary"]}];
+const DECK_ID = "6548261053783f74";
+
+// =========================================
+// Simple SM-2-inspired scheduler (with localStorage).
+// State per card: { ef, interval, due, reps, lapses }
+// =========================================
+const STORAGE_KEY = `flashcards:${DECK_ID}`;
+const STREAK_KEY  = `flashcards-streak:${DECK_ID}`;
+
+function loadState() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    return s;
+  } catch (e) { return {}; }
+}
+function saveState(s) { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); }
+function todayDate() { return new Date().toISOString().slice(0,10); }
+function daysFromNow(n) {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return d.toISOString().slice(0,10);
+}
+
+function getCardState(idx) {
+  const s = loadState();
+  return s[idx] || { ef: 2.5, interval: 0, due: todayDate(), reps: 0, lapses: 0 };
+}
+function setCardState(idx, cs) {
+  const s = loadState();
+  s[idx] = cs;
+  saveState(s);
+}
+
+function nextIntervals(cs) {
+  // Show user the projected interval for each rating.
+  const ef = cs.ef;
+  return {
+    again: 0,
+    hard: Math.max(1, Math.round(cs.interval * 1.2)),
+    good: cs.interval === 0 ? 1 : (cs.interval === 1 ? 3 : Math.round(cs.interval * ef)),
+    easy: cs.interval === 0 ? 3 : Math.round(cs.interval * ef * 1.5),
+  };
+}
+
+function applyRating(cs, rating) {
+  const next = { ...cs };
+  switch (rating) {
+    case "again":
+      next.lapses += 1;
+      next.interval = 0;
+      next.ef = Math.max(1.3, next.ef - 0.2);
+      next.due = todayDate();
+      break;
+    case "hard":
+      next.interval = Math.max(1, Math.round(cs.interval * 1.2));
+      next.ef = Math.max(1.3, next.ef - 0.15);
+      next.due = daysFromNow(next.interval);
+      break;
+    case "good":
+      next.interval = cs.interval === 0 ? 1 : (cs.interval === 1 ? 3 : Math.round(cs.interval * cs.ef));
+      next.due = daysFromNow(next.interval);
+      break;
+    case "easy":
+      next.interval = cs.interval === 0 ? 3 : Math.round(cs.interval * cs.ef * 1.5);
+      next.ef = next.ef + 0.15;
+      next.due = daysFromNow(next.interval);
+      break;
+  }
+  next.reps += 1;
+  return next;
+}
+
+// =========================================
+// Session management
+// =========================================
+let queue = [];
+let currentIdx = null;
+let reviewedThisSession = 0;
+let revealed = false;
+
+function buildQueue() {
+  const today = todayDate();
+  const due = [];
+  for (let i = 0; i < CARDS.length; i++) {
+    const cs = getCardState(i);
+    if (cs.due <= today) due.push(i);
+  }
+  // Shuffle for variety
+  for (let i = due.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [due[i], due[j]] = [due[j], due[i]];
+  }
+  return due;
+}
+
+function showCard(idx) {
+  currentIdx = idx;
+  revealed = false;
+  const card = CARDS[idx];
+  document.getElementById("card-front-content").innerHTML = renderMd(card.front);
+  document.getElementById("card-back-content").innerHTML = renderMd(card.back);
+  document.getElementById("card").classList.remove("flipped");
+  document.getElementById("reveal-row").hidden = false;
+  document.getElementById("actions").hidden = true;
+  // Update interval projections
+  const cs = getCardState(idx);
+  const proj = nextIntervals(cs);
+  document.getElementById("int-again").textContent = "<10m";
+  document.getElementById("int-hard").textContent  = `${proj.hard}d`;
+  document.getElementById("int-good").textContent  = `${proj.good}d`;
+  document.getElementById("int-easy").textContent  = `${proj.easy}d`;
+}
+
+function flipCard() {
+  if (currentIdx === null) return;
+  if (!revealed) {
+    document.getElementById("card").classList.add("flipped");
+    document.getElementById("reveal-row").hidden = true;
+    document.getElementById("actions").hidden = false;
+    revealed = true;
+  }
+}
+
+function rate(rating) {
+  if (currentIdx === null || !revealed) return;
+  const cs = getCardState(currentIdx);
+  const next = applyRating(cs, rating);
+  setCardState(currentIdx, next);
+  reviewedThisSession += 1;
+  if (rating === "again") {
+    queue.push(currentIdx);
+  }
+  updateStats();
+  advance();
+}
+
+function advance() {
+  while (queue.length > 0) {
+    const idx = queue.shift();
+    const cs = getCardState(idx);
+    if (cs.due <= todayDate() || queue.includes(idx)) {
+      showCard(idx);
+      return;
+    }
+  }
+  showDone();
+}
+
+function showDone() {
+  document.getElementById("study-area").hidden = true;
+  document.getElementById("done-area").hidden = false;
+  const msg = `You reviewed ${reviewedThisSession} card${reviewedThisSession===1?"":"s"} today. Come back tomorrow to keep your streak.`;
+  document.getElementById("done-msg").textContent = msg;
+  bumpStreak();
+}
+
+function resetSession() {
+  // Build a queue of all cards regardless of due date
+  queue = [];
+  for (let i = 0; i < CARDS.length; i++) queue.push(i);
+  for (let i = queue.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [queue[i], queue[j]] = [queue[j], queue[i]];
+  }
+  document.getElementById("done-area").hidden = true;
+  document.getElementById("study-area").hidden = false;
+  reviewedThisSession = 0;
+  updateStats();
+  advance();
+}
+
+function clearProgress() {
+  if (!confirm("Clear all progress for this deck?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(STREAK_KEY);
+  location.reload();
+}
+
+function updateStats() {
+  document.getElementById("stat-total").textContent = CARDS.length;
+  document.getElementById("stat-reviewed").textContent = reviewedThisSession;
+  const today = todayDate();
+  let due = 0;
+  for (let i = 0; i < CARDS.length; i++) {
+    const cs = getCardState(i);
+    if (cs.due <= today) due += 1;
+  }
+  document.getElementById("stat-due").textContent = Math.max(0, due - reviewedThisSession + queue.length);
+  const total = CARDS.length;
+  const reviewed = reviewedThisSession;
+  document.getElementById("progress-bar").style.width = `${total === 0 ? 0 : Math.min(100, (reviewed / Math.max(1, due + reviewed)) * 100)}%`;
+  // Streak
+  const streak = parseInt(localStorage.getItem(STREAK_KEY) || "0", 10);
+  document.getElementById("stat-streak").textContent = streak;
+}
+
+function bumpStreak() {
+  const lastKey = STREAK_KEY + ":last";
+  const last = localStorage.getItem(lastKey);
+  const today = todayDate();
+  if (last === today) return;
+  let streak = parseInt(localStorage.getItem(STREAK_KEY) || "0", 10);
+  const yesterday = daysFromNow(-1);
+  if (last === yesterday) streak += 1;
+  else if (last !== today) streak = 1;
+  localStorage.setItem(STREAK_KEY, streak.toString());
+  localStorage.setItem(lastKey, today);
+  document.getElementById("stat-streak").textContent = streak;
+}
+
+// Tiny markdown rendering: code fences, inline code, line breaks.
+function renderMd(text) {
+  if (text == null) return "";
+  let html = String(text);
+  html = html.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  // Code fences
+  html = html.replace(/```([a-zA-Z0-9]*)\n([\s\S]*?)```/g, (m, lang, code) =>
+    `<pre><code>${code.replace(/\n$/, "")}</code></pre>`);
+  // Inline code
+  html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
+  // Bold
+  html = html.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  // Italic
+  html = html.replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, "<i>$1</i>");
+  // Line breaks for non-code regions
+  html = html.replace(/\n/g, "<br>");
+  return html;
+}
+
+// Keyboard shortcuts
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+  if (e.code === "Space" || e.key === "Enter") {
+    e.preventDefault();
+    if (!revealed) flipCard();
+    return;
+  }
+  if (!revealed) return;
+  if (e.key === "1") rate("again");
+  if (e.key === "2") rate("hard");
+  if (e.key === "3") rate("good");
+  if (e.key === "4") rate("easy");
+});
+
+// Init
+function init() {
+  document.getElementById("storage-info").textContent =
+    "Progress saved locally to your browser. Press 1/2/3/4 = Again/Hard/Good/Easy. Space to flip.";
+  queue = buildQueue();
+  updateStats();
+  if (queue.length === 0) {
+    showDone();
+    document.getElementById("done-msg").textContent = "No cards due today. Come back tomorrow, or click below to review extras.";
+  } else {
+    advance();
+  }
+}
+init();
+</script>
+</body>
+</html>

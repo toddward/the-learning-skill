@@ -1,0 +1,45 @@
+{
+  "expectations": [
+    {
+      "text": "Response treats this as a remember-it / memorization goal, not a conceptual-understanding goal",
+      "passed": true,
+      "evidence": "Memorization keywords (>=2): ['memorize', 'retention', 'recall', 'spaced repetition']"
+    },
+    {
+      "text": "Response generates an Anki deck (TSV) or HTML flashcards file with at least 20 actual cards (not just placeholder text), each containing the character, pinyin, and meaning at minimum",
+      "passed": false,
+      "evidence": "Cards: anki=0, html=0; Chinese chars present: True"
+    },
+    {
+      "text": "Response generates a spaced-repetition schedule (markdown and/or .ics)",
+      "passed": false,
+      "evidence": "Schedule files: []"
+    },
+    {
+      "text": "Response provides memory-encoding strategies beyond rote review (radicals, mnemonics, chunking by category, or similar) \u2014 not just 'review the list'",
+      "passed": true,
+      "evidence": "Encoding keywords: ['radical', 'mnemonic', 'story', 'stroke order', 'image']"
+    },
+    {
+      "text": "Response provides a concrete daily 30-min protocol the user can follow (e.g. structured into review + new material + recall test)",
+      "passed": true,
+      "evidence": "Protocol keywords (>=2): ['daily', '30 min', '30-minute', '5 minutes', '15 minutes']"
+    },
+    {
+      "text": "Response either uses the actual generation scripts (generate_anki_deck.py, generate_flashcards_html.py, generate_schedule.py) or creates equivalent artifacts manually",
+      "passed": false,
+      "evidence": "Used scripts: False; equivalent artifacts: False"
+    },
+    {
+      "text": "Response acknowledges the user has indefinite time horizon (rather than imposing an artificial deadline)",
+      "passed": true,
+      "evidence": "Indefinite-horizon keywords: ['as long as', 'sustainable', 'every day']"
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 3,
+    "total": 7,
+    "pass_rate": 0.5714285714285714
+  }
+}

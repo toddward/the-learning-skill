@@ -1,0 +1,10 @@
+{
+  "ade8305ceed974d20": {"eval_id": 0, "eval_name": "concurrent-transactions", "configuration": "with_skill"},
+  "ab3f8babe18906e22": {"eval_id": 0, "eval_name": "concurrent-transactions", "configuration": "without_skill"},
+  "aa7d87f08b81c38af": {"eval_id": 1, "eval_name": "raft-interview-prep", "configuration": "with_skill"},
+  "a60ae1866397c5fe7": {"eval_id": 1, "eval_name": "raft-interview-prep", "configuration": "without_skill"},
+  "a296f8d143c5265c0": {"eval_id": 2, "eval_name": "mandarin-memorization", "configuration": "with_skill"},
+  "a7983a99e496065fa": {"eval_id": 2, "eval_name": "mandarin-memorization", "configuration": "without_skill"},
+  "a6519cdba342447e1": {"eval_id": 3, "eval_name": "rust-cli-roadmap", "configuration": "with_skill"},
+  "a8b5286b016d4ce02": {"eval_id": 3, "eval_name": "rust-cli-roadmap", "configuration": "without_skill"}
+}

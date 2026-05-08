@@ -1,0 +1,15 @@
+{
+  "eval_id": 1,
+  "eval_name": "raft-interview-prep",
+  "prompt": "I have a software architecture interview at a fintech next Tuesday and they told me to be ready on distributed consensus — specifically Raft. I get the high-level idea (leader, log replication, voting) but I always freeze when I'm asked to walk through edge cases — network partitions, leader failures during log replication, what happens to in-flight commits, how log compaction works. I'm a senior backend engineer, 8 years in, but I've never operated a Raft system in production. I have maybe 6 hours total to prep over the next 5 days. Help me get sharp.",
+  "assertions": [
+    "Response identifies the goal as exam/interview prep (pass-it framing) with a 5-day deadline rather than treating it as open-ended understanding",
+    "Response includes diagnostic questions that target the user's stated weak spots (network partitions, leader failures, log replication edge cases) — not just basic 'what is Raft' questions",
+    "Response includes scenario-based questions or stress-tests rather than only conceptual questions",
+    "Response saves a quiz HTML file (using generate_quiz_html.py) or equivalent quiz artifact with at least 5 scenario questions",
+    "Response saves a markdown study plan/cheat sheet covering the topics mentioned (leader election, log replication, partition handling, log compaction)",
+    "Response produces a time-budgeted plan that fits 6 hours over 5 days (does not propose a 40-hour curriculum)",
+    "Response asks the user to do something active right now — answer a diagnostic question, explain something — rather than only delivering a plan",
+    "Response signals it is waiting for the user's input rather than answering its own questions"
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "expectations": [
+    {
+      "text": "Response quickly establishes or assumes a learning goal (understand-it / use-it / pass-it / etc.) rather than diving into a wall of text",
+      "passed": true,
+      "evidence": "Goal-framing keywords found: ['20 min']; response length: 9713 chars"
+    },
+    {
+      "text": "Response uses an active-recall, Feynman, or first-principles framing \u2014 does not just lecture passively",
+      "passed": false,
+      "evidence": "Active framing keywords: []"
+    },
+    {
+      "text": "Response asks the user to produce something (explain in own words, predict, or answer a question) AND signals that it is waiting for the user, rather than asking and immediately self-answering",
+      "passed": true,
+      "evidence": "Has '?': True; waiting keywords: ['when you']"
+    },
+    {
+      "text": "Response saves a markdown notes/cheat-sheet file with concrete useful content on isolation levels (mentions at least three of: dirty read, non-repeatable read, phantom read, lost update, write skew)",
+      "passed": false,
+      "evidence": "Markdown files: []; isolation concepts found: 0"
+    },
+    {
+      "text": "Response generates flashcards or an Anki deck or an HTML flashcard app file with at least 5 cards covering the topic",
+      "passed": false,
+      "evidence": "Anki cards: 0 ([]); HTML cards: 0 ([])"
+    },
+    {
+      "text": "Response generates a spaced-repetition schedule (markdown or .ics file or both) targeting the topic",
+      "passed": false,
+      "evidence": "Schedule files: []"
+    },
+    {
+      "text": "Response calls out the right reference scripts/files (e.g. uses generate_flashcards_html.py / generate_schedule.py / generate_anki_deck.py from the skill)",
+      "passed": false,
+      "evidence": "Script mentions found in outputs: []"
+    },
+    {
+      "text": "Response explicitly tells the user when/how to come back for the next session",
+      "passed": false,
+      "evidence": "Next-session keywords: []"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 6,
+    "total": 8,
+    "pass_rate": 0.25
+  }
+}

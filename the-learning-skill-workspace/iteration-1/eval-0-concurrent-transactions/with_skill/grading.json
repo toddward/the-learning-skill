@@ -1,0 +1,50 @@
+{
+  "expectations": [
+    {
+      "text": "Response quickly establishes or assumes a learning goal (understand-it / use-it / pass-it / etc.) rather than diving into a wall of text",
+      "passed": true,
+      "evidence": "Goal-framing keywords found: ['goal', 'understand-it', 'remember-it', '20 min', 'next month']; response length: 9609 chars"
+    },
+    {
+      "text": "Response uses an active-recall, Feynman, or first-principles framing \u2014 does not just lecture passively",
+      "passed": true,
+      "evidence": "Active framing keywords: ['feynman', 'first principles', 'active recall', 'in your own words', 'explain it']"
+    },
+    {
+      "text": "Response asks the user to produce something (explain in own words, predict, or answer a question) AND signals that it is waiting for the user, rather than asking and immediately self-answering",
+      "passed": true,
+      "evidence": "Has '?': True; waiting keywords: ['when you', 'in your own words', 'tell me']"
+    },
+    {
+      "text": "Response saves a markdown notes/cheat-sheet file with concrete useful content on isolation levels (mentions at least three of: dirty read, non-repeatable read, phantom read, lost update, write skew)",
+      "passed": true,
+      "evidence": "Markdown files: ['postgres_concurrent_transactions-schedule.md', 'concurrent-transactions-notes.md', 'concurrent-transactions-anki-README.md']; isolation concepts found: 6"
+    },
+    {
+      "text": "Response generates flashcards or an Anki deck or an HTML flashcard app file with at least 5 cards covering the topic",
+      "passed": true,
+      "evidence": "Anki cards: 22 (['concurrent-transactions-anki.tsv']); HTML cards: 22 (['concurrent-transactions-flashcards.html'])"
+    },
+    {
+      "text": "Response generates a spaced-repetition schedule (markdown or .ics file or both) targeting the topic",
+      "passed": true,
+      "evidence": "Schedule files: ['postgres_concurrent_transactions-schedule.md', 'postgres_concurrent_transactions-schedule.ics']"
+    },
+    {
+      "text": "Response calls out the right reference scripts/files (e.g. uses generate_flashcards_html.py / generate_schedule.py / generate_anki_deck.py from the skill)",
+      "passed": true,
+      "evidence": "Script mentions found in outputs: ['generate_flashcards_html', 'generate_anki_deck', 'generate_quiz_html', 'generate_schedule']"
+    },
+    {
+      "text": "Response explicitly tells the user when/how to come back for the next session",
+      "passed": true,
+      "evidence": "Next-session keywords: ['come back', 'tomorrow', 'next time', 'drill me', 'schedule']"
+    }
+  ],
+  "summary": {
+    "passed": 8,
+    "failed": 0,
+    "total": 8,
+    "pass_rate": 1.0
+  }
+}
